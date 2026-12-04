@@ -1,0 +1,152 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fastfetch-cli/fastfetch/2.45.0/doc/json_schema.json",
+  "logo": {
+    "type": "none"
+  },
+  "display": {
+    "separator": " │ ",
+    "key": {
+      "width": 0
+    },
+    "color": {
+      "keys": "38;2;69;196;176",
+      "title": "38;2;69;196;176"
+    }
+  },
+  "modules": [
+    "break",
+    {
+      "type": "custom",
+      "format": "{#38;2;69;196;176}    A C E R{#}"
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;216;222;233}    G R A P H I T E{#}"
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;255;112;67}    DEVELOPMENT STATION{#}"
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "{#38;2;69;196;176}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{#}"
+    },
+    {
+      "type": "os",
+      "key": "Sistema     "
+    },
+    {
+      "type": "host",
+      "key": "Equipo      "
+    },
+    {
+      "type": "kernel",
+      "key": "Kernel      "
+    },
+    {
+      "type": "uptime",
+      "key": "Actividad   "
+    },
+    {
+      "type": "packages",
+      "key": "Paquetes    "
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "{#38;2;255;112;67} HARDWARE{#}"
+    },
+    {
+      "type": "cpu",
+      "key": "CPU         "
+    },
+    {
+      "type": "memory",
+      "key": "RAM         "
+    },
+    {
+      "type": "swap",
+      "key": "Swap        "
+    },
+    {
+      "type": "disk",
+      "key": "Disco       ",
+      "folders": "/"
+    },
+    {
+      "type": "battery",
+      "key": "Batería     "
+    },
+    {
+      "type": "display",
+      "key": "Pantalla    "
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "{#38;2;255;112;67} ENTORNO{#}"
+    },
+    {
+      "type": "de",
+      "key": "Escritorio  "
+    },
+    {
+      "type": "wm",
+      "key": "Ventanas    "
+    },
+    {
+      "type": "shell",
+      "key": "Shell       "
+    },
+    {
+      "type": "terminal",
+      "key": "Terminal    "
+    },
+    {
+      "type": "terminalfont",
+      "key": "Fuente      "
+    },
+    {
+      "type": "localip",
+      "key": "Red         "
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "{#38;2;255;112;67} DESARROLLO{#}"
+    },
+    {
+      "type": "command",
+      "key": "Python      ",
+      "text": "python3 --version | cut -d ' ' -f 2"
+    },
+    {
+      "type": "command",
+      "key": "GCC         ",
+      "text": "gcc -dumpfullversion"
+    },
+    {
+      "type": "command",
+      "key": "Free Pascal ",
+      "text": "fpc -iV"
+    },
+    {
+      "type": "command",
+      "key": "Git         ",
+      "text": "git --version | cut -d ' ' -f 3"
+    },
+    {
+      "type": "command",
+      "key": "IDE         ",
+      "text": "printf 'Lazarus / Geany'"
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "{#38;2;69;196;176}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{#}"
+    },
+    "colors",
+    "break"
+  ]
+}
