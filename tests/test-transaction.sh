@@ -16,6 +16,7 @@ printf 'license\n' > "$V/LICENSE"; printf 'plugin\n' > "$V/transient-prompt.zsh-
 (cd "$V" && sha256sum LICENSE transient-prompt.zsh-theme > SHA256SUMS)
 cat > "$T/bin/bat" <<'SH'
 #!/bin/sh
+if [ "$*" = '--list-themes' ]; then printf 'walexnet-graphite\n'; exit 0; fi
 [ "$*" = 'cache --build' ] && [ -d "$BAT_CACHE_PATH" ] || exit 2
 printf 'cache' > "$BAT_CACHE_PATH/mock"
 if [ "${SIGNAL_BAT:-0}" = 1 ]; then kill -TERM "$PPID"; exit 0; fi
@@ -46,7 +47,21 @@ mv() {
 if transaction_run core,terminal; then exit 1; fi
 unset -f mv
 [[ $(cat "$HOME/.zshrc") == old && ! -e "$HOME/.config/bat/config" ]]
+mkdir -p "$XDG_CACHE_HOME/bat"
+printf old-cache > "$XDG_CACHE_HOME/bat/mock"
+printf unrelated > "$XDG_CACHE_HOME/bat/keep"
+# Fail after cache replacement, so rollback must restore both configurations and cache.
+cache_prepare_publish_original=$(declare -f cache_prepare_publish)
+eval "${cache_prepare_publish_original/cache_prepare_publish ()/cache_prepare_publish_real ()}"
+cache_prepare_publish() { cache_prepare_publish_real "$@" || return 1; return 1; }
+if transaction_run core,terminal; then exit 1; fi
+[[ $(cat "$HOME/.zshrc") == old && $(cat "$XDG_CACHE_HOME/bat/mock") == old-cache ]]
+[[ $(cat "$XDG_CACHE_HOME/bat/keep") == unrelated ]]
+eval "$cache_prepare_publish_original"
+unset -f cache_prepare_publish_real
 transaction_run core,terminal
+[[ $(cat "$XDG_CACHE_HOME/bat/mock") == cache ]]
+[[ $(cat "$XDG_CACHE_HOME/bat/keep") == unrelated ]]
 [[ $(cat "$HOME/.zshrc") == new && $(stat -c %a "$HOME/.zshrc") == 644 ]]
 cmp "$V/LICENSE" "$HOME/.config/zsh/zsh-transient-prompt/LICENSE"
 cmp "$V/transient-prompt.zsh-theme" "$HOME/.config/zsh/zsh-transient-prompt/transient-prompt.zsh-theme"
@@ -55,4 +70,15 @@ before=$(find "$XDG_STATE_HOME/walexnet-graphite/backups" -mindepth 1 -maxdepth 
 transaction_run core,terminal
 after=$(find "$XDG_STATE_HOME/walexnet-graphite/backups" -mindepth 1 -maxdepth 1 -type d | wc -l)
 [[ "$before" == "$after" ]]
+# Restore the latest successful transaction's original cache.
+for status in "$XDG_STATE_HOME/walexnet-graphite/backups/"*/transaction.status; do
+    if grep -qx completed "$status"; then GRAPHITE_BACKUP_DIR=${status%/*}; fi
+done
+GRAPHITE_DRY_RUN=0
+cache_restore
+[[ $(cat "$XDG_CACHE_HOME/bat/mock") == old-cache && $(cat "$XDG_CACHE_HOME/bat/keep") == unrelated ]]
+if BAT_CACHE_PATH="$T/other" cache_target; then exit 1; fi
+mv "$XDG_CACHE_HOME/bat" "$T/real-cache"
+ln -s "$T/real-cache" "$XDG_CACHE_HOME/bat"
+if cache_target; then exit 1; fi
 printf 'All transaction tests passed.\n'

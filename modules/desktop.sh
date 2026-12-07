@@ -17,6 +17,11 @@ module_desktop_optional() {
             printf '%s\n' xfce4-terminal
             ;;
 
+        custom)
+            if command -v kitty >/dev/null 2>&1; then printf '%s\n' kitty; fi
+            if command -v xfce4-terminal >/dev/null 2>&1; then printf '%s\n' xfce4-terminal; fi
+            ;;
+
         workstation)
             printf '%s\n' kitty
             ;;

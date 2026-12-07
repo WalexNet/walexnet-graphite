@@ -32,3 +32,22 @@ recovery. Legacy backups without HOME metadata still support ordinary restore.
 A lock is advisory, does not prevent other programs modifying the filesystem,
 and coordinates only clients using the same state directory. Atomic status
 renames do not guarantee durability after power loss; SIGKILL is not caught.
+
+## Bat cache publication (sandbox)
+
+The transaction builds Bat's cache in a staging directory and checks for
+`walexnet-graphite` in `--list-themes`. Generated top-level regular files are
+published individually under `${XDG_CACHE_HOME:-$HOME/.cache}/bat` after
+recording their previous contents or absence in `bat-journal`. Unrelated
+cache files are retained. The journal binds recovery to the same cache path;
+custom BAT_CACHE_PATH values and symlinked cache paths are rejected. A full
+snapshot restore also restores the recorded cache files; partial restores of
+snapshots with a cache journal are rejected. Existing snapshots without a
+journal remain supported.
+
+Publication is not atomic across the whole cache set and does not coordinate
+with other Bat processes. Cache directories can remain empty after rollback.
+The staging directory and previous replaced cache files are retained in the
+snapshot. Tests use a mock Bat; real Bat publication remains to be validated
+in a sandbox. `--apply` and `--with-optional` remain disabled. No packages
+are installed by this update.

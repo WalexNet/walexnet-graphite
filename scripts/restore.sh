@@ -24,6 +24,10 @@ while (( $# )); do
 done
 [[ -n "$id" ]] || die 'Snapshot ID required.'
 backup_open "$id" || die 'Invalid or missing snapshot.'
+if [[ -e "$GRAPHITE_BACKUP_DIR/bat-journal/ready" ]]; then
+    [[ -z "$path" ]] || die 'Snapshots containing a Bat cache require full restore.'
+    cache_restore || die 'Cache restore plan failed.'
+fi
 backup_restore "$path" || die 'Restore plan failed.'
 if [[ "$mode" == --apply ]]; then
     log_warning 'Restoring may overwrite or remove current files, including changes made after the snapshot.'
@@ -39,6 +43,7 @@ if [[ "$mode" == --apply ]]; then
         esac
     fi
     GRAPHITE_DRY_RUN=0
+    cache_restore || die 'Cache restore failed.'
     backup_restore "$path" || die 'Restore failed; some entries may already have been restored.'
     log_success 'Restore completed.'
 else

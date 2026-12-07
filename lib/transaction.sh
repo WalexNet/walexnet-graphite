@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Experimental: only called from isolated test runner, not install.sh.
+# Shared transaction engine; cache journal is also used during recovery.
+source "$(dirname -- "${BASH_SOURCE[0]}")/cache.sh"
 transaction_plan() {
     local selected="$1" plan state mod component src dst
     local -A seen=()
@@ -101,6 +102,7 @@ transaction_recover() {
             log_info 'Preparation was interrupted before any configuration writes.'
             [[ "$GRAPHITE_DRY_RUN" == 1 ]] || transaction_status aborted ;;
         deploying|rollback-failed)
+            cache_restore || return 1
             backup_restore || return 1
             if [[ "$GRAPHITE_DRY_RUN" == 0 ]]; then
                 transaction_cleanup_dirs || return 1
@@ -145,7 +147,7 @@ transaction_run() (
                 (( rc != 0 )) || rc=1 ;;
             deploying)
                 log_error "Transaction failed; restoring ${snapshot##*/}"
-                if backup_restore && transaction_cleanup_dirs; then
+                if cache_restore && backup_restore && transaction_cleanup_dirs; then
                     transaction_status rolled-back || { log_error 'Cannot record rollback status.'; exit 1; }
                     log_info 'Rollback completed.'
                 else
@@ -175,6 +177,9 @@ transaction_run() (
         cache=$(mktemp -d -- "$snapshot/bat-cache-XXXXXX") || return 1
         env -u BAT_THEME BAT_CACHE_PATH="$cache" BAT_CONFIG_DIR="$HOME/.config/bat" \
             BAT_CONFIG_PATH="$HOME/.config/bat/config" "$cmd" cache --build || return 1
+        env -u BAT_THEME BAT_CACHE_PATH="$cache" BAT_CONFIG_DIR="$HOME/.config/bat" \
+            BAT_CONFIG_PATH="$HOME/.config/bat/config" "$cmd" --list-themes | grep -Fx walexnet-graphite >/dev/null || return 1
+        cache_prepare_publish "$cache" || return 1
     fi
     transaction_status completed || return 1
     state=completed

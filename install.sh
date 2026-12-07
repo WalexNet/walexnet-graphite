@@ -263,11 +263,12 @@ installation_plan() {
     initialize_system
 
     select_modules
+    GRAPHITE_PLAN_MODE=${GRAPHITE_PLAN_MODE:---dry-run}
 
     section "Installation plan"
 
     printf '%-24s %s\n' \
-        "Mode:" "dry-run" \
+        "Mode:" "${GRAPHITE_PLAN_MODE#--}" \
         "Distribution:" "$GRAPHITE_OS_NAME" \
         "Package manager:" "$GRAPHITE_PACKAGE_MANAGER" \
         "Detected profile:" "$GRAPHITE_PROFILE" \
