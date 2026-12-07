@@ -1,0 +1,26 @@
+# module	component	commands_any	source	destination	mode	status
+terminal	zsh	zsh	zsh/zshrc	.zshrc	644	ready
+terminal	zsh	zsh	zsh/exports.zsh	.config/zsh/exports.zsh	644	ready
+terminal	zsh	zsh	zsh/aliases.zsh	.config/zsh/aliases.zsh	644	ready
+terminal	zsh	zsh	zsh/functions.zsh	.config/zsh/functions.zsh	644	ready
+terminal	zsh	zsh	zsh/keybindings.zsh	.config/zsh/keybindings.zsh	644	ready
+terminal	zsh	zsh	zsh/plugins.zsh	.config/zsh/plugins.zsh	644	ready
+terminal	zsh	zsh	zsh/startup.zsh	.config/zsh/startup.zsh	644	ready
+terminal	starship	starship	starship/starship.toml	.config/starship.toml	644	ready
+terminal	fastfetch	fastfetch	fastfetch/config.jsonc	.config/fastfetch/config.jsonc	644	ready
+terminal	fastfetch	fastfetch	fastfetch/walexnet-graphite.png	.config/fastfetch/walexnet-graphite.png	644	ready
+terminal	fastfetch	fastfetch	fastfetch/walexnet-graphite.txt	.config/fastfetch/walexnet-graphite.txt	644	ready
+core	bat	bat|batcat	bat/config	.config/bat/config	644	ready
+core	bat	bat|batcat	bat/themes/walexnet-graphite.tmTheme	.config/bat/themes/walexnet-graphite.tmTheme	644	ready
+editors	micro	micro	micro/settings.json	.config/micro/settings.json	644	ready
+editors	micro	micro	micro/bindings.json	.config/micro/bindings.json	644	ready
+editors	micro	micro	micro/colorschemes/walexnet-graphite.micro	.config/micro/colorschemes/walexnet-graphite.micro	644	ready
+editors	vim	vim	vim/vimrc	.vimrc	644	ready
+editors	vim	vim	vim/colors/walexnet-graphite.vim	.vim/colors/walexnet-graphite.vim	644	ready
+desktop	kitty	kitty	kitty/kitty.conf	.config/kitty/kitty.conf	644	ready
+desktop	kitty	kitty	kitty/walexnet-graphite.conf	.config/kitty/walexnet-graphite.conf	644	ready
+desktop	xfce-terminal	xfce4-terminal	xfce-terminal/walexnet-graphite.theme	.local/share/xfce4/terminal/colorschemes/walexnet-graphite.theme	644	ready
+desktop	geany	geany	geany/walexnet-graphite.conf	.config/geany/colorschemes/walexnet-graphite.conf	644	ready
+desktop	lazarus	lazarus	lazarus/WalexNETGraphite.xml	.lazarus/userschemes/WalexNETGraphite.xml	644	ready
+desktop	conky-classic	conky	conky/walexnet-graphite-classic.conf	.config/conky/walexnet-graphite-classic.conf	644	manual
+desktop	conky-minimal	conky	conky/walexnet-graphite-minimal.conf	.config/conky/walexnet-graphite-minimal.conf	644	experimental
