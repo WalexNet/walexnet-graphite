@@ -41,3 +41,34 @@ rollback on failure. Historic snapshots are retained. The generic restore script
 refuses uninstall and undo journals; generic restoration of older installation
 snapshots is not yet registry-aware. Concurrent external writes and power loss
 are not covered by the advisory lock or atomic status marker.
+
+## Public transactional operations (current interface)
+
+This section supersedes earlier sandbox-only restrictions above. `./uninstall.sh
+--dry-run` and `--status` preview the same selection as `--apply`, including Bat.
+Use `--modules editors` for a first selective test. Public apply requires a
+non-root user, interactive stdin and stdout, the standard HOME-relative config
+layout, no sandbox marker, and explicit confirmation under the exclusive lock.
+Any protected entry in the selected modules rejects the entire public uninstall;
+choose a smaller selection or resolve the conflict manually. Bat preflight
+also checks the executable and cache location before confirmation. The preview
+is not a guarantee of success. Recheck the plan after confirmation and each
+file's installed hash/mode immediately before applying it.
+
+`./scripts/undo-uninstall.sh --snapshot ID --apply` restores only the latest
+completed uninstall registry journal, with the same interactive safeguards.
+Use `--dry-run` first. The printed uninstall completion ID identifies the
+snapshot. Do not install or adopt anything between uninstall and undo. Close
+applications that may write their configuration during the operation. Neither
+operation removes packages or directories. Keep all snapshots. Generic
+`restore.sh --apply` is now blocked if any committed registry journal exists,
+including when its active index is empty: legacy restores cannot yet reconcile
+registry history. Recovery of unfinished transactions remains separate.
+
+`tests/test-uninstall-cli.sh` uses actual Vim configuration in a temporary HOME
+and a pseudoterminal (`script` from util-linux) to test public apply and undo,
+noninteractive refusal, cancellation, and rejection of modified files. It skips
+if Vim or script is unavailable. The test is environment-isolated, not an OS
+security sandbox. Other suites cover mocked Bat failures and internal real
+configuration integration. Power-loss durability, third-party concurrent writes,
+and cryptographic proof of historic originals remain outside the guarantees.

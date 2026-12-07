@@ -48,6 +48,8 @@ if [[ "$mode" == --apply ]]; then
             *) die 'Incomplete transaction. Use scripts/recover-transaction.sh.' ;;
         esac
     fi
+    journals=$(registry_journals) || die 'Cannot validate registry.'
+    [[ -z "$journals" ]] || die 'Generic restore is disabled while registry journals exist; use registry-aware undo for uninstalls.'
     GRAPHITE_DRY_RUN=0
     cache_restore || die 'Cache restore failed.'
     backup_restore "$path" || die 'Restore failed; some entries may already have been restored.'

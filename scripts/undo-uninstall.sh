@@ -4,8 +4,12 @@ set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 for lib in common backup transaction uninstall undo-uninstall; do source "$ROOT/lib/$lib.sh"; done
 require_non_root
-[[ $# -ge 2 && $# -le 3 && $1 == --snapshot ]] || die 'Usage: undo-uninstall.sh --snapshot ID [--dry-run]'
-[[ ${3:---dry-run} == --dry-run ]] || die 'Only dry-run is enabled.'
+[[ $# -ge 2 && $# -le 3 && $1 == --snapshot ]] || die 'Usage: undo-uninstall.sh --snapshot ID [--dry-run|--apply]'
+case ${3:---dry-run} in
+    --apply) undo_uninstall_run "$2" apply || die 'Undo cancelled or failed.'; exit 0;;
+    --dry-run) ;;
+    *) die 'Invalid mode.';;
+esac
 backup_init_state || die 'Unsafe state.'
 [[ -d "$GRAPHITE_BACKUP_ROOT" ]] || die 'No snapshots.'
 exec {fd}< "$GRAPHITE_BACKUP_ROOT"

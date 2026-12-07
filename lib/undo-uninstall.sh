@@ -38,9 +38,10 @@ undo_uninstall_plan() (
 )
 
 undo_uninstall_run() (
+    local execution_mode=${2:-sandbox}
     local id=$1 plan mod comp dst kind orig hash mode snapshot state=preparing journals seq latest bat_changed=0
     require_non_root
-    [[ -n ${GRAPHITE_SANDBOX:-} && "$GRAPHITE_SANDBOX" == /tmp/* && -d "$GRAPHITE_SANDBOX" && ! -L "$GRAPHITE_SANDBOX" && "$HOME" == "$GRAPHITE_SANDBOX/home" && ${XDG_STATE_HOME:-} == "$GRAPHITE_SANDBOX/state" ]] || return 1
+    uninstall_execution_guard "$execution_mode" || return 1
     backup_lock || return 1
     transaction_check_pending || return 1
     plan=$(undo_uninstall_plan "$id") || return 1
@@ -49,6 +50,11 @@ undo_uninstall_run() (
     IFS=$'\t' read -r seq latest <<< "${journals##*$'\n'}"
     (( seq < 999999999 )) || return 1
     if grep -q $'\tbat\t' <<< "$plan"; then bat_changed=1; uninstall_bat_preflight || return 1; fi
+    if [[ "$execution_mode" == apply ]]; then
+        printf '%s\n' "$plan"
+        confirm 'Restore this uninstall snapshot?' || return 1
+        [[ $(undo_uninstall_plan "$id") == "$plan" ]] || return 1
+    fi
     GRAPHITE_DRY_RUN=0
     backup_begin || return 1
     snapshot=$GRAPHITE_BACKUP_DIR
@@ -82,5 +88,5 @@ undo_uninstall_run() (
     if (( bat_changed )); then uninstall_bat_rebuild || return 1; fi
     transaction_status completed || return 1
     state=completed
-    log_success "Sandbox uninstall undo completed: ${snapshot##*/}"
+    log_success "${execution_mode^} uninstall undo completed: ${snapshot##*/}"
 )

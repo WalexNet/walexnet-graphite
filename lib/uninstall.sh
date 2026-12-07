@@ -48,17 +48,40 @@ uninstall_plan() (
     else printf '%s' "$rows"; fi
 )
 
-# Sandbox-only execution; no public apply until recovery/cache integration is validated.
+# Apply requires a terminal and the same HOME-relative layout as installation.
+uninstall_execution_guard() {
+    case "$1" in
+        sandbox)
+    [[ -n ${GRAPHITE_SANDBOX:-} && "$GRAPHITE_SANDBOX" == /tmp/* && -d "$GRAPHITE_SANDBOX" && ! -L "$GRAPHITE_SANDBOX" &&
+       "$HOME" == "$GRAPHITE_SANDBOX/home" && ${XDG_STATE_HOME:-} == "$GRAPHITE_SANDBOX/state" ]] || { log_error 'Sandbox required.'; return 1; }
+            ;;
+        apply)
+            [[ -z ${GRAPHITE_SANDBOX:-} && -t 0 && -t 1 ]] || { log_error 'Apply requires an interactive terminal outside sandbox mode.'; return 1; }
+            [[ ${XDG_CONFIG_HOME:-$HOME/.config} == "$HOME/.config" &&
+               ${XDG_DATA_HOME:-$HOME/.local/share} == "$HOME/.local/share" &&
+               ${ZDOTDIR:-$HOME} == "$HOME" ]] || { log_error 'Unsupported custom configuration paths.'; return 1; }
+            ;;
+        *) return 1;;
+    esac
+}
+
+# Transactional uninstall.
 uninstall_run() (
+    local execution_mode=${3:-sandbox}
     local selected="$1" plan index mod component action dst first kind original hash mode last row
     local snapshot state=preparing journals n id seq=0 tmp bat_enabled="${2:-0}" bat_changed=0
     local -a paths=() actions=() originals=() hashes=() modes=() modules=() components=()
     require_non_root
-    [[ -n ${GRAPHITE_SANDBOX:-} && "$GRAPHITE_SANDBOX" == /tmp/* && -d "$GRAPHITE_SANDBOX" && ! -L "$GRAPHITE_SANDBOX" &&
-       "$HOME" == "$GRAPHITE_SANDBOX/home" && ${XDG_STATE_HOME:-} == "$GRAPHITE_SANDBOX/state" ]] || { log_error 'Sandbox required.'; return 1; }
+    uninstall_execution_guard "$execution_mode" || return 1
     backup_lock || return 1
     transaction_check_pending || return 1
     plan=$(uninstall_plan "$selected" "$bat_enabled") || return 1
+    if [[ "$execution_mode" == apply ]]; then
+        printf '%s\n' "$plan"
+        if awk -F '\t' 'NR>1 && $3!="restore" && $3!="remove" {bad=1} END {exit !bad}' <<< "$plan"; then
+            log_error 'Selected modules contain protected files; no changes made.'; return 1
+        fi
+    fi
     index=$(registry_index) || return 1
     while IFS=$'\t' read -r mod component action dst first; do
         case "$action" in restore|remove) ;; *) continue;; esac
@@ -70,6 +93,10 @@ uninstall_run() (
     (( ${#paths[@]} )) || { log_info 'No eligible files to uninstall.'; return 0; }
     if (( bat_changed )); then
         uninstall_bat_preflight || return 1
+    fi
+    if [[ "$execution_mode" == apply ]]; then
+        confirm 'Apply this uninstall plan?' || return 1
+        [[ $(uninstall_plan "$selected" "$bat_enabled") == "$plan" ]] || return 1
     fi
     journals=$(registry_journals) || return 1
     if [[ -n "$journals" ]]; then while IFS=$'\t' read -r n id; do seq=$n; done <<< "$journals"; fi
@@ -122,7 +149,7 @@ uninstall_run() (
     if (( bat_changed )); then uninstall_bat_rebuild || return 1; fi
     transaction_status completed || return 1
     state=completed
-    log_success "Sandbox uninstall completed: ${snapshot##*/}"
+    log_success "${execution_mode^} uninstall completed: ${snapshot##*/}"
 )
 
 uninstall_check_current() {
