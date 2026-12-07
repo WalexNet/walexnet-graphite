@@ -207,3 +207,75 @@ packages_install() {
     "${GRAPHITE_PACKAGE_BACKEND}_package_install" \
         "${missing[@]}"
 }
+
+# Explicit dependency phase: never install optional packages unless requested.
+# Selection is recalculated from the local package database on every invocation.
+packages_selected_missing() {
+    local include_optional="$1" logical package
+    local -A seen=()
+    [[ "$include_optional" == 0 || "$include_optional" == 1 ]] || return 1
+    for logical in "${GRAPHITE_REQUIRED_PACKAGES[@]}"; do
+        package=$(package_resolve "$logical") || return 1
+        [[ ! ${seen[$package]+x} ]] || continue
+        seen[$package]=1
+        if package_installed "$package"; then continue; fi
+        if ! package_available "$package"; then
+            log_error "Required package unavailable: $package" >&2
+            return 1
+        fi
+        printf '%s\n' "$package"
+    done
+    if [[ "$include_optional" == 1 ]]; then
+        for logical in "${GRAPHITE_OPTIONAL_PACKAGES[@]}"; do
+            package=$(package_resolve "$logical") || return 1
+            [[ ! ${seen[$package]+x} ]] || continue
+            seen[$package]=1
+            if package_installed "$package"; then continue; fi
+            if ! package_available "$package"; then
+                log_warning "Skipping unavailable optional package: $package"
+                continue
+            fi
+            printf '%s\n' "$package"
+        done
+    fi
+}
+
+# This operation deliberately does not write or restore user configurations.
+packages_dependency_phase() (
+    local include_optional="$1" mode="$2" selection package
+    local -a missing=()
+    selection=$(packages_selected_missing "$include_optional") || return 1
+    if [[ -z "$selection" ]]; then
+        log_success 'No package installation required.'
+        return 0
+    fi
+    mapfile -t missing <<< "$selection"
+    for package in "${missing[@]}"; do
+        [[ "$package" =~ ^[a-zA-Z0-9][a-zA-Z0-9.+_-]*$ ]] || return 1
+    done
+    log_info "Packages explicitly requested: ${missing[*]}"
+    if [[ "$GRAPHITE_PACKAGE_BACKEND" == arch ]]; then
+        log_warning 'Pacman preview uses current local sync databases; it is not a full upgrade simulation.'
+        log_warning 'Actual installation uses pacman -Syu --needed (full system upgrade possible).'
+    fi
+    "${GRAPHITE_PACKAGE_BACKEND}_package_simulate" "${missing[@]}" || return 1
+    case "$mode" in
+        preview) return 0 ;;
+        install) ;;
+        *) return 1 ;;
+    esac
+    [[ -t 0 ]] || { log_error 'Package installation requires an interactive terminal.'; return 1; }
+    require_non_root
+    require_command sudo
+    log_warning 'Package changes are not covered by Graphite configuration snapshots or rollback.'
+    confirm 'Install the listed packages (and package-manager dependencies/updates)?' || return 1
+    GRAPHITE_DRY_RUN=0
+    if ! "${GRAPHITE_PACKAGE_BACKEND}_package_install" "${missing[@]}"; then
+        log_error 'Package manager failed; no configuration deployment was attempted.'
+        return 1
+    fi
+    for package in "${missing[@]}"; do
+        package_installed "$package" || { log_error "Package not installed: $package"; return 1; }
+    done
+    log_success 'Package installation completed. Run a fresh configuration plan before --apply.'
+)

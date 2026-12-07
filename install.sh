@@ -25,6 +25,7 @@ GRAPHITE_DRY_RUN=1
 
 GRAPHITE_ACTION="help"
 GRAPHITE_PLAN_MODE=""
+GRAPHITE_WITH_OPTIONAL=0
 GRAPHITE_SELECTED_PROFILE=""
 GRAPHITE_REQUESTED_MODULES=()
 GRAPHITE_SELECTED_MODULES=()
@@ -52,6 +53,9 @@ Profiles and modules:
     --dry-run            Generate package and configuration plans
     --sandbox            Deploy configuration files in a temporary HOME
     --apply              Deploy configurations for installed applications
+    --install-packages   Install missing required packages only
+    --package-plan       Preview dependency installation without writing
+    --with-optional      Include available optional packages in either package mode
 
 Examples:
     ./install.sh --detect
@@ -138,12 +142,16 @@ parse_arguments() {
                 shift
                 ;;
 
-            --dry-run|--sandbox|--apply)
+            --dry-run|--sandbox|--apply|--install-packages|--package-plan)
                 [[ -z "$GRAPHITE_PLAN_MODE" || "$GRAPHITE_PLAN_MODE" == "$1" ]] ||
                     die "Choose only one execution mode."
                 GRAPHITE_PLAN_MODE="$1"
                 GRAPHITE_DRY_RUN=1
                 GRAPHITE_ACTION="plan"
+                ;;
+
+            --with-optional)
+                GRAPHITE_WITH_OPTIONAL=1
                 ;;
 
             *)
@@ -155,6 +163,12 @@ parse_arguments() {
         shift
 
     done
+    if [[ "$GRAPHITE_WITH_OPTIONAL" == 1 && ( "$GRAPHITE_ACTION" != plan || ( "$GRAPHITE_PLAN_MODE" != --install-packages && "$GRAPHITE_PLAN_MODE" != --package-plan ) ) ]]; then
+        die "--with-optional requires --install-packages or --package-plan."
+    fi
+    if [[ "$GRAPHITE_PLAN_MODE" == --install-packages || "$GRAPHITE_PLAN_MODE" == --package-plan ]]; then
+        [[ "$GRAPHITE_ACTION" == plan ]] || die "Conflicting actions."
+    fi
 }
 
 select_modules() {
@@ -294,6 +308,16 @@ installation_plan() {
     modules_collect "${GRAPHITE_SELECTED_MODULES[@]}"
 
     modules_show_plan
+
+    case "$GRAPHITE_PLAN_MODE" in
+        --package-plan|--install-packages)
+            section "Dependency installation plan"
+            local dependency_mode=preview
+            [[ "$GRAPHITE_PLAN_MODE" != --install-packages ]] || dependency_mode=install
+            packages_dependency_phase "$GRAPHITE_WITH_OPTIONAL" "$dependency_mode" || die "Dependency phase failed or cancelled."
+            return 0
+            ;;
+    esac
 
     local selected
     selected=$(IFS=,; printf '%s' "${GRAPHITE_SELECTED_MODULES[*]}")
