@@ -14,6 +14,16 @@ SCRIPT_DIR="$(
 source "$SCRIPT_DIR/lib/common.sh"
 source "$SCRIPT_DIR/lib/detect.sh"
 source "$SCRIPT_DIR/lib/packages.sh"
+source "$SCRIPT_DIR/lib/profiles.sh"
+source "$SCRIPT_DIR/lib/modules.sh"
+
+# Installation is not enabled in this development stage.
+GRAPHITE_DRY_RUN=1
+
+GRAPHITE_ACTION="help"
+GRAPHITE_SELECTED_PROFILE=""
+GRAPHITE_REQUESTED_MODULES=()
+GRAPHITE_SELECTED_MODULES=()
 
 show_help() {
     cat <<EOF
@@ -22,19 +32,176 @@ $GRAPHITE_NAME $GRAPHITE_VERSION
 Modular Linux configuration and optimization toolkit.
 
 Usage:
-    ./install.sh [OPTION]
+    ./install.sh [OPTIONS]
 
-Available options:
-    -h, --help       Show this help
-    -v, --version    Show Graphite version
-    --detect         Detect system and hardware
-    --packages       Audit package availability
+General options:
+    -h, --help           Show this help
+    -v, --version        Show Graphite version
+    --detect             Detect system and hardware
+    --packages           Audit package availability
+
+Profiles and modules:
+    --list-profiles      List available profiles
+    --list-modules       List available modules
+    --profile NAME       Select an installation profile
+    --modules LIST       Select additional or custom modules
+    --dry-run            Generate an installation plan
+
+Examples:
+    ./install.sh --detect
+    ./install.sh --packages
+
+    ./install.sh --profile workstation --dry-run
+
+    ./install.sh --profile workstation \\
+        --modules networking,desktop --dry-run
+
+    ./install.sh --modules terminal,editors --dry-run
 
 License:
     GNU General Public License v3.0 or later
 
 This development version does not modify the system.
 EOF
+}
+
+parse_arguments() {
+    local -a parsed_modules=()
+
+    while (( $# > 0 )); do
+
+        case "$1" in
+
+            -h|--help)
+                GRAPHITE_ACTION="help"
+                ;;
+
+            -v|--version)
+                GRAPHITE_ACTION="version"
+                ;;
+
+            --detect)
+                GRAPHITE_ACTION="detect"
+                ;;
+
+            --packages)
+                GRAPHITE_ACTION="packages"
+                ;;
+
+            --list-profiles)
+                GRAPHITE_ACTION="list-profiles"
+                ;;
+
+            --list-modules)
+                GRAPHITE_ACTION="list-modules"
+                ;;
+
+            --profile)
+                (( $# >= 2 )) ||
+                    die "Missing profile name."
+
+                profile_valid "$2" ||
+                    die "Unknown profile: $2"
+
+                GRAPHITE_SELECTED_PROFILE="$2"
+                GRAPHITE_ACTION="plan"
+                shift
+                ;;
+
+            --modules)
+                (( $# >= 2 )) ||
+                    die "Missing module list."
+
+                [[ -n "$2" && "$2" != ,* &&
+                   "$2" != *, && "$2" != *,,* ]] ||
+                    die "Invalid module list."
+
+                IFS=',' read -r -a parsed_modules <<< "$2"
+
+                local module
+
+                for module in "${parsed_modules[@]}"; do
+                    module_valid "$module" ||
+                        die "Unknown module: $module"
+
+                    GRAPHITE_REQUESTED_MODULES+=("$module")
+                done
+
+                GRAPHITE_ACTION="plan"
+                shift
+                ;;
+
+            --dry-run)
+                GRAPHITE_DRY_RUN=1
+                GRAPHITE_ACTION="plan"
+                ;;
+
+            --apply)
+                die "Installation is not enabled yet."
+                ;;
+
+            *)
+                die "Unknown option: $1"
+                ;;
+
+        esac
+
+        shift
+
+    done
+}
+
+select_modules() {
+    local module
+    local -A seen=()
+
+    local -a candidates=()
+
+    if [[ -n "$GRAPHITE_SELECTED_PROFILE" ]]; then
+
+        profile_load "$GRAPHITE_SELECTED_PROFILE"
+
+        candidates+=("${PROFILE_MODULES[@]}")
+
+    elif (( ${#GRAPHITE_REQUESTED_MODULES[@]} == 0 )); then
+
+        profile_load "$GRAPHITE_PROFILE"
+
+        candidates+=("${PROFILE_MODULES[@]}")
+
+    else
+
+        GRAPHITE_SELECTED_PROFILE="custom"
+
+    fi
+
+    candidates+=("${GRAPHITE_REQUESTED_MODULES[@]}")
+
+    GRAPHITE_SELECTED_MODULES=()
+
+    for module in "${candidates[@]}"; do
+
+        module_valid "$module" ||
+            die "Unknown module: $module"
+
+        if [[ -z "${seen[$module]+x}" ]]; then
+
+            seen["$module"]=1
+
+            GRAPHITE_SELECTED_MODULES+=("$module")
+
+        fi
+
+    done
+}
+
+initialize_system() {
+    require_non_root
+
+    show_banner
+
+    detect_system
+    packages_init
 }
 
 audit_packages() {
@@ -47,52 +214,30 @@ audit_packages() {
     section "Core packages"
 
     package_report \
-        zsh \
-        starship \
-        fastfetch \
-        eza \
-        bat \
-        fzf \
-        zoxide \
-        curl \
-        git \
+        zsh starship fastfetch eza bat \
+        fzf zoxide curl git \
         zsh-autosuggestions \
         zsh-syntax-highlighting
 
     section "Editors"
 
-    package_report \
-        micro \
-        vim \
-        geany
+    package_report micro vim geany
 
     section "Development packages"
 
     package_report \
-        python \
-        python-pip \
-        build-tools \
-        shellcheck \
-        jq \
-        fpc \
-        lazarus
+        python python-pip build-tools \
+        shellcheck jq fpc lazarus
 
     section "Networking packages"
 
     package_report \
-        ssh-client \
-        dns-tools \
-        iproute \
-        iperf3 \
-        tcpdump \
-        nmap
+        ssh-client dns-tools iproute \
+        iperf3 tcpdump nmap
 
     section "Desktop packages"
 
-    package_report \
-        kitty \
-        xfce4-terminal \
-        conky
+    package_report kitty xfce4-terminal conky
 
     section "System packages"
 
@@ -102,25 +247,64 @@ audit_packages() {
         nvme-cli
 
     printf '\n'
-
     log_success "Package audit completed."
 }
 
-main() {
-    case "${1:---help}" in
+installation_plan() {
+    initialize_system
 
-        -h|--help)
+    select_modules
+
+    section "Installation plan"
+
+    printf '%-24s %s\n' \
+        "Mode:" "dry-run" \
+        "Distribution:" "$GRAPHITE_OS_NAME" \
+        "Package manager:" "$GRAPHITE_PACKAGE_MANAGER" \
+        "Detected profile:" "$GRAPHITE_PROFILE" \
+        "Selected profile:" "$GRAPHITE_SELECTED_PROFILE"
+
+    section "Selected modules"
+
+    local module
+
+    for module in "${GRAPHITE_SELECTED_MODULES[@]}"; do
+
+        printf '  %-16s %s\n' \
+            "$module" \
+            "$(module_description "$module")"
+
+    done
+
+    if profile_valid "$GRAPHITE_SELECTED_PROFILE"; then
+        profile_show
+    fi
+
+    if [[ "$GRAPHITE_DMS" != "not-detected" ]]; then
+        log_info "DMS configuration is protected."
+    fi
+
+    modules_collect "${GRAPHITE_SELECTED_MODULES[@]}"
+
+    modules_show_plan
+}
+
+main() {
+    parse_arguments "$@"
+
+    case "$GRAPHITE_ACTION" in
+
+        help)
             show_help
             ;;
 
-        -v|--version)
+        version)
             printf '%s %s\n' \
                 "$GRAPHITE_NAME" "$GRAPHITE_VERSION"
             ;;
 
-        --detect)
+        detect)
             require_non_root
-
             show_banner
             detect_system
             show_system_info
@@ -129,19 +313,27 @@ main() {
             log_success "System detection completed."
             ;;
 
-        --packages)
-            require_non_root
-
-            show_banner
-            detect_system
-            packages_init
+        packages)
+            initialize_system
             audit_packages
             ;;
 
+        list-profiles)
+            show_banner
+            profiles_list
+            ;;
+
+        list-modules)
+            show_banner
+            modules_list
+            ;;
+
+        plan)
+            installation_plan
+            ;;
+
         *)
-            log_error "Unknown option: $1"
-            show_help
-            exit 1
+            die "Invalid action."
             ;;
 
     esac
