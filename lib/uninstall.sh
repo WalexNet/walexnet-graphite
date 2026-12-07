@@ -40,3 +40,83 @@ uninstall_plan() (
         printf '%s\t%s\t%s\t%s\t%s\n' "$mod" "$component" "$action" "$dst" "$first"
     done <<< "$index"
 )
+
+# Sandbox-only execution; no public apply until recovery/cache integration is validated.
+uninstall_run() (
+    local selected="$1" plan index mod component action dst first kind original hash mode last row
+    local snapshot state=preparing journals n id seq=0 tmp
+    local -a paths=() actions=() originals=() hashes=() modes=() modules=() components=()
+    require_non_root
+    [[ -n ${GRAPHITE_SANDBOX:-} && "$GRAPHITE_SANDBOX" == /tmp/* && -d "$GRAPHITE_SANDBOX" && ! -L "$GRAPHITE_SANDBOX" &&
+       "$HOME" == "$GRAPHITE_SANDBOX/home" && ${XDG_STATE_HOME:-} == "$GRAPHITE_SANDBOX/state" ]] || { log_error 'Sandbox required.'; return 1; }
+    backup_lock || return 1
+    transaction_check_pending || return 1
+    plan=$(uninstall_plan "$selected") || return 1
+    index=$(registry_index) || return 1
+    while IFS=$'\t' read -r mod component action dst first; do
+        case "$action" in restore|remove) ;; *) continue;; esac
+        row=$(awk -F '\t' -v p="$dst" '$3==p' <<< "$index") || return 1
+        IFS=$'\t' read -r mod component dst kind original hash mode first last <<< "$row"
+        paths+=("$dst"); actions+=("$action"); originals+=("$first"); hashes+=("$hash"); modes+=("$mode"); modules+=("$mod"); components+=("$component")
+    done <<< "$plan"
+    (( ${#paths[@]} )) || { log_info 'No eligible files to uninstall.'; return 0; }
+    journals=$(registry_journals) || return 1
+    if [[ -n "$journals" ]]; then while IFS=$'\t' read -r n id; do seq=$n; done <<< "$journals"; fi
+    (( seq < 999999999 )) || return 1
+    GRAPHITE_DRY_RUN=0
+    backup_begin || return 1
+    snapshot=$GRAPHITE_BACKUP_DIR
+    uninstall_rollback() {
+        local rc=$?
+        trap - EXIT INT TERM
+        # The completed marker is the commit point, even if a signal arrives
+        # between publishing it and updating the shell-local state.
+        if [[ $(cat "$snapshot/transaction.status" 2>/dev/null) == completed ]]; then exit "$rc"; fi
+        case "$state" in
+            preparing) transaction_status aborted || : ;;
+            deploying)
+                log_error "Uninstall failed; restoring ${snapshot##*/}"
+                if backup_restore; then transaction_status rolled-back || exit 1
+                else transaction_status rollback-failed || :; fi ;;
+        esac
+        exit "$rc"
+    }
+    trap uninstall_rollback EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    transaction_status preparing || return 1
+    printf 'uninstall\n' > "$snapshot/uninstall.kind" || return 1
+    printf '%s\n' "$((seq+1))" > "$snapshot/registry.sequence" || return 1
+    : > "$snapshot/registry.tsv" || return 1
+    local i
+    for i in "${!paths[@]}"; do
+        dst=${paths[i]}
+        uninstall_check_current "$dst" "${hashes[i]}" "${modes[i]}" || return 1
+        backup_capture "$dst" || return 1
+        printf '%s\t%s\t%s\tremoved\t-\t%s\t%s\n' "${modules[i]}" "${components[i]}" "$dst" "${hashes[i]}" "${modes[i]}" >> "$snapshot/registry.tsv" || return 1
+    done
+    transaction_status deploying || return 1
+    state=deploying
+    for i in "${!paths[@]}"; do
+        dst=${paths[i]}
+        uninstall_check_current "$dst" "${hashes[i]}" "${modes[i]}" || return 1
+        if [[ ${actions[i]} == restore ]]; then
+            # Restore only this path from its first snapshot, in a subshell.
+            (backup_open "${originals[i]}" && backup_restore "$dst") || return 1
+        else
+            rm -- "$HOME/$dst" || return 1
+        fi
+        log_success "Uninstalled: $dst"
+    done
+    transaction_status completed || return 1
+    state=completed
+    log_success "Sandbox uninstall completed: ${snapshot##*/}"
+)
+
+uninstall_check_current() {
+    local dst=$1 hash=$2 mode=$3 actual
+    backup_check_path "$dst" || return 1
+    [[ -f "$HOME/$dst" && ! -L "$HOME/$dst" && -O "$HOME/$dst" && $(stat -c %a -- "$HOME/$dst") == "$mode" ]] || return 1
+    actual=$(sha256sum < "$HOME/$dst") || return 1
+    [[ ${actual%% *} == "$hash" ]]
+}

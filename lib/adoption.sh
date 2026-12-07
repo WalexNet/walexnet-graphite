@@ -10,6 +10,16 @@ adoption_plan() (
     while IFS=$'\t' read -r mod component dst extra; do
         [[ -z "$dst" ]] || registered[$dst]=1
     done <<< "$index"
+    # A previously registered (including uninstalled) path is never a historical adoption candidate.
+    local journals n journal
+    journals=$(registry_journals) || return 1
+    if [[ -n "$journals" ]]; then
+        while IFS=$'\t' read -r n journal; do
+            while IFS=$'\t' read -r mod component dst extra; do
+                [[ -z "$dst" ]] || registered[$dst]=1
+            done < "$GRAPHITE_BACKUP_ROOT/$journal/registry.tsv"
+        done <<< "$journals"
+    fi
     # Timestamp order is only a historical approximation; refuse ties per path.
     for d in "$GRAPHITE_BACKUP_ROOT"/*; do
         [[ -e "$d/transaction.status" || -L "$d/transaction.status" ]] || continue

@@ -79,6 +79,15 @@ registry_index() (
             case "$dst" in .config/zsh/local.zsh|.config/zsh/aliases.local.zsh|.config/kitty/local.conf|.config/kitty/sessions/*|.config/micro/buffers/*) return 1;; esac
             [[ ! ${seen[$id:$dst]+x} ]] || return 1
             seen[$id:$dst]=1
+            if [[ "$kind" == removed ]]; then
+                [[ -f "$d/uninstall.kind" && ! -L "$d/uninstall.kind" && $(cat "$d/uninstall.kind") == uninstall &&
+                   ${first[$dst]+x} && ${modules[$dst]} == "$mod" && ${components[$dst]} == "$component" &&
+                   ${hashes[$dst]} == "$hash" && ${modes[$dst]} == "$mode" && "$original" == - ]] || return 1
+                grep -Fxq "file"$'\t'"$dst" "$d/manifest.tsv" || return 1
+                [[ -f "$d/files/$dst" && ! -L "$d/files/$dst" ]] || return 1
+                unset 'first[$dst]' 'last[$dst]' 'orig[$dst]' 'origmode[$dst]' 'modules[$dst]' 'components[$dst]' 'hashes[$dst]' 'modes[$dst]'
+                continue
+            fi
             grep -Fxq "$kind"$'\t'"$dst" "$d/manifest.tsv" || return 1
             case "$kind" in
                 absent) [[ "$original" == - ]] || return 1;;

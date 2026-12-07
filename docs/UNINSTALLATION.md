@@ -4,4 +4,10 @@
 
 Actions: `restore` (first known original), `remove` (originally absent), `keep-modified`, `keep-missing`, `keep-conflict`, `keep-invalid-original`, `defer-bat-cache`. The exact current ready manifest plus the two vendor files limits eligible paths. Unregistered files are not included. The current content hash, mode and owner must match the registry expectations. Backup ancestry and original mode are checked; historical original bytes do not have a recorded hash. Bat is deferred until its cache can be reconciled. A shared lock prevents concurrent Graphite writes during planning.
 
-Future apply must revalidate under an exclusive lock, capture the pre-uninstall files, journal registry removals at the transaction commit point, prevent historical re-adoption, and reconcile manual restoration and cache. No package removal, directory cleanup, or configuration writes are implemented here.
+Public apply remains disabled pending manual restoration and cache reconciliation. No package removal or directory cleanup is implemented.
+
+## Sandbox execution and registry removal
+
+`tests/test-uninstall.sh` now exercises the internal `uninstall_run` function in a temporary HOME. The public CLI remains read-only (`--apply` still rejected). The function requires a regular user and an isolated `/tmp` HOME and state, takes the deployment lock, checks pending transactions, captures all eligible files, and writes a new journal. A `removed` record is replayed only for a completed uninstall transaction; it must match an active prior record and the captured file. Subsequent installs start a new ownership lifetime. Historical adoption excludes paths ever registered, including removed paths.
+
+Only `restore` and `remove` entries are executed. Bat is still deferred, and directories and packages are retained. The uninstall journal stores pre-uninstall files for rollback and interruption recovery using the existing recovery script. Ordinary `restore.sh` rejects uninstall journals until registry-aware undo is implemented. No power-loss durability or protection against unrelated processes modifying files concurrently is claimed. Manual restoration of older installation snapshots still requires registry reconciliation. No real HOME uninstall is enabled yet.

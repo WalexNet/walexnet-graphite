@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-for lib in common backup config manifest actions preflight transaction uninstall; do source "$ROOT/lib/$lib.sh"; done
+for lib in common backup config manifest actions preflight transaction uninstall adoption; do source "$ROOT/lib/$lib.sh"; done
 GRAPHITE_SANDBOX=$(mktemp -d /tmp/graphite-registry-XXXXXX)
 trap 'rm -rf -- "$GRAPHITE_SANDBOX"' EXIT
 T=$GRAPHITE_SANDBOX
@@ -42,6 +42,37 @@ grep -Fq $'editors\tvim\tremove\t.vim/colors/new.vim' <<< "$plan"
 ! grep -Fq existing.vim <<< "$plan"
 ! grep -Fq .vimrc <<< "$(uninstall_plan terminal)"
 [[ $(cat "$HOME/.vimrc") == v2 && $(registry_index) == "$index" ]]
+# Inject a failure after the first removal, using a function override in a subshell.
+if (rm() { command rm "$@" || return 1; return 1; }; uninstall_run editors); then
+    echo 'Expected uninstall failure' >&2; exit 1
+fi
+[[ $(registry_index) == "$index" && $(cat "$HOME/.vimrc") == v2 && -f "$HOME/.vim/colors/new.vim" ]]
+# Interrupt after a real removal and check rollback and registry consistency.
+if (rm() { command rm "$@" || return 1; kill -TERM "$BASHPID"; }; uninstall_run editors); then
+    echo 'Expected interrupted uninstall' >&2; exit 1
+fi
+[[ $(registry_index) == "$index" && $(cat "$HOME/.vimrc") == v2 && -f "$HOME/.vim/colors/new.vim" ]]
+uninstall_run terminal
+[[ $(registry_index) == "$index" ]]
+uninstall_run editors
+[[ -z $(registry_index) && $(cat "$HOME/.vimrc") == original && $(stat -c %a "$HOME/.vimrc") == 600 ]]
+[[ ! -e "$HOME/.vim/colors/new.vim" && -f "$HOME/.vim/colors/existing.vim" ]]
+uninstall_run editors
+# Simulate a legacy snapshot and a user recreating the removed file with
+# identical bytes: historical adoption must not reacquire ownership.
+(
+    GRAPHITE_DRY_RUN=0
+    backup_begin
+    backup_capture .vim/colors/new.vim
+    transaction_status completed
+)
+cp "$GRAPHITE_ROOT/configs/test/color" "$HOME/.vim/colors/new.vim"
+chmod 644 "$HOME/.vim/colors/new.vim"
+[[ -z $(adoption_plan) ]]
+rm -- "$HOME/.vim/colors/new.vim"
+transaction_run editors
+index=$(registry_index)
+[[ $(wc -l <<< "$index") == 2 && $(cat "$HOME/.vimrc") == v2 ]]
 printf 'personal\n' >> "$HOME/.vimrc"
 rm "$HOME/.vim/colors/new.vim"
 plan=$(uninstall_plan editors)
@@ -50,3 +81,7 @@ grep -Fq $'keep-missing\t.vim/colors/new.vim' <<< "$plan"
 ln -s /dev/null "$HOME/.vim/colors/new.vim"
 grep -Fq $'keep-conflict\t.vim/colors/new.vim' <<< "$(uninstall_plan editors)"
 printf 'All uninstall planning tests passed.\n'
+# Modified/missing/conflicting files remain registered and untouched.
+uninstall_run editors
+[[ $(cat "$HOME/.vimrc") == $'v2\npersonal' && -L "$HOME/.vim/colors/new.vim" && $(registry_index) == "$index" ]]
+printf 'All sandbox uninstall transaction tests passed.\n'
