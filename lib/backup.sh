@@ -8,7 +8,9 @@ backup_path_allowed() {
         .zshrc|.vimrc|.config/starship.toml|\
         .config/zsh/*|.config/micro/*|.config/fastfetch/*|\
         .config/kitty/*|.vim/colors/*|.config/geany/*|\
-        .config/conky/*|.lazarus/*) ;;
+        .config/conky/*|.lazarus/*|\
+        .config/bat/config|.config/bat/themes/walexnet-graphite.tmTheme|\
+        .local/share/xfce4/terminal/colorschemes/walexnet-graphite.theme) ;;
         *) return 1 ;;
     esac
     [[ "$1" =~ ^[a-zA-Z0-9._/-]+$ && "$1" != */ &&
