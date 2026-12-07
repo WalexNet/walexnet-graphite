@@ -78,3 +78,9 @@ alias sysinfo='hostnamectl'
 alias disks='lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS'
 alias interfaces='ip -br addr'
 alias failed='systemctl --failed'
+
+
+# WalexNET Graphite - Adaptive Fastfetch
+if (( $+commands[fastfetch] )); then
+    alias fastfetch='graphite_fetch'
+fi
