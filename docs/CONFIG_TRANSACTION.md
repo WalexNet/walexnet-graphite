@@ -51,3 +51,22 @@ The staging directory and previous replaced cache files are retained in the
 snapshot. Tests use a mock Bat; real Bat publication remains to be validated
 in a sandbox. `--apply` and `--with-optional` remain disabled. No packages
 are installed by this update.
+
+## Configuration-only apply
+
+`./install.sh --modules editors --apply` requires a regular user and an
+interactive confirmation. It does not invoke package installation or change
+system settings. Missing required packages stop apply; missing optional
+applications are skipped. The package plan remains informational. Use
+`--sandbox` first. Do not combine execution modes. Package installation and
+`--with-optional` are not implemented yet.
+
+When Bat files change, the cache journal is prepared before publication.
+Published files are compared byte-for-byte with staged files and the theme is
+checked using the published cache path before marking completion. A failed
+check triggers rollback. Identical configurations do not repair a separately
+removed cache. Cache files are not published as one atomic group.
+
+Use `scripts/restore.sh --list` and `scripts/restore.sh --snapshot <ID>
+--dry-run` before restoring. Restore can overwrite later changes. Do not run
+other editors or Bat cache rebuilds concurrently with deployment or restore.

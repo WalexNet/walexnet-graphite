@@ -20,7 +20,7 @@ for library in backup config manifest actions preflight transaction; do
     source "$SCRIPT_DIR/lib/$library.sh"
 done
 
-# Installation is not enabled in this development stage.
+# Planning remains the default.
 GRAPHITE_DRY_RUN=1
 
 GRAPHITE_ACTION="help"
@@ -51,6 +51,7 @@ Profiles and modules:
     --modules LIST       Select additional or custom modules
     --dry-run            Generate package and configuration plans
     --sandbox            Deploy configuration files in a temporary HOME
+    --apply              Deploy configurations for installed applications
 
 Examples:
     ./install.sh --detect
@@ -67,7 +68,7 @@ License:
     GNU General Public License v3.0 or later
 
 The sandbox does not install packages or modify your actual HOME.
---apply remains disabled pending real Bat cache recovery tests.
+--apply never installs packages; it requires interactive confirmation.
 EOF
 }
 
@@ -137,16 +138,12 @@ parse_arguments() {
                 shift
                 ;;
 
-            --dry-run|--sandbox)
+            --dry-run|--sandbox|--apply)
                 [[ -z "$GRAPHITE_PLAN_MODE" || "$GRAPHITE_PLAN_MODE" == "$1" ]] ||
-                    die "Choose only one of --dry-run and --sandbox."
+                    die "Choose only one execution mode."
                 GRAPHITE_PLAN_MODE="$1"
                 GRAPHITE_DRY_RUN=1
                 GRAPHITE_ACTION="plan"
-                ;;
-
-            --apply)
-                die "Installation is not enabled yet."
                 ;;
 
             *)
@@ -317,7 +314,19 @@ installation_plan() {
                 config_install_file "$src" "$dst" 644 || die "Vendor preflight failed."
             done <<< "$plan"
         fi
-        log_success "No files or packages changed."
+        if [[ "$GRAPHITE_PLAN_MODE" == --apply ]]; then
+            local logical package
+            for logical in "${GRAPHITE_REQUIRED_PACKAGES[@]}"; do
+                package=$(package_resolve "$logical")
+                package_installed "$package" || die "Required package missing: $package (no packages installed by --apply)."
+            done
+            [[ -t 0 ]] || die "--apply requires an interactive terminal."
+            log_warning "Configuration files may be replaced. A snapshot will be retained. No packages will be installed."
+            confirm "Apply configurations to $HOME?" || die "Cancelled."
+            transaction_run "$selected" apply || die "Configuration deployment failed."
+        else
+            log_success "No files or packages changed."
+        fi
     fi
 }
 

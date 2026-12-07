@@ -114,10 +114,17 @@ transaction_recover() {
 
 transaction_run() (
     local selected="$1" plan changed='' component src dst cache='' cmd snapshot state='preparing' source_path mode
-    # Do not enable a real HOME until the cache and recovery policy is validated.
-    [[ -n ${GRAPHITE_SANDBOX:-} && -d "$GRAPHITE_SANDBOX" && ! -L "$GRAPHITE_SANDBOX" &&
-       "$HOME" == "$GRAPHITE_SANDBOX/home" && "$XDG_STATE_HOME" == "$GRAPHITE_SANDBOX/state" &&
-       "$GRAPHITE_SANDBOX" == /tmp/* ]] || { log_error 'Sandbox required.'; return 1; }
+    local execution_mode=${2:-sandbox}
+    case "$execution_mode" in
+        sandbox)
+            [[ -n ${GRAPHITE_SANDBOX:-} && -d "$GRAPHITE_SANDBOX" && ! -L "$GRAPHITE_SANDBOX" &&
+               "$HOME" == "$GRAPHITE_SANDBOX/home" && "$XDG_STATE_HOME" == "$GRAPHITE_SANDBOX/state" &&
+               "$GRAPHITE_SANDBOX" == /tmp/* ]] || { log_error 'Sandbox required.'; return 1; } ;;
+        apply)
+            require_non_root
+            [[ -z ${GRAPHITE_SANDBOX:-} ]] || { log_error 'Unexpected sandbox environment.'; return 1; } ;;
+        *) return 1 ;;
+    esac
     preflight_configs "$selected" || return 1
     plan=$(transaction_plan "$selected") || return 1
     [[ -n "$plan" ]] || { log_info 'No candidate files.'; return 0; }
@@ -135,6 +142,9 @@ transaction_run() (
     done <<< "$plan"
     [[ -n "$changed" ]] || { log_success 'No changes required; no snapshot created.'; return 0; }
     changed=${changed%$'\n'}
+    if grep -q $'^bat\t' <<< "$changed"; then
+        cache_target >/dev/null || return 1
+    fi
     GRAPHITE_DRY_RUN=0
     backup_begin || return 1
     snapshot="$GRAPHITE_BACKUP_DIR"
@@ -180,8 +190,17 @@ transaction_run() (
         env -u BAT_THEME BAT_CACHE_PATH="$cache" BAT_CONFIG_DIR="$HOME/.config/bat" \
             BAT_CONFIG_PATH="$HOME/.config/bat/config" "$cmd" --list-themes | grep -Fx walexnet-graphite >/dev/null || return 1
         cache_prepare_publish "$cache" || return 1
+        local published file
+        published=$(cache_target) || return 1
+        for file in "$cache"/*; do
+            [[ -f "$published/${file##*/}" && ! -L "$published/${file##*/}" ]] &&
+                cmp -s -- "$file" "$published/${file##*/}" || return 1
+            log_success "Published Bat cache: $published/${file##*/}"
+        done
+        env -u BAT_THEME BAT_CACHE_PATH="$published" BAT_CONFIG_DIR="$HOME/.config/bat" \
+            BAT_CONFIG_PATH="$HOME/.config/bat/config" "$cmd" --list-themes | grep -Fx walexnet-graphite >/dev/null || return 1
     fi
     transaction_status completed || return 1
     state=completed
-    log_success "Sandbox transaction completed: ${snapshot##*/}"
+    log_success "${execution_mode^} transaction completed: ${snapshot##*/}"
 )

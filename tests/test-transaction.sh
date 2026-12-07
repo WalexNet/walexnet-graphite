@@ -81,4 +81,12 @@ if BAT_CACHE_PATH="$T/other" cache_target; then exit 1; fi
 mv "$XDG_CACHE_HOME/bat" "$T/real-cache"
 ln -s "$T/real-cache" "$XDG_CACHE_HOME/bat"
 if cache_target; then exit 1; fi
-printf 'All transaction tests passed.\n'
+# Exercise the explicit apply branch with a temporary HOME (never the real HOME).
+if (( EUID != 0 )); then
+    rm -- "$XDG_CACHE_HOME/bat"
+    mv "$T/real-cache" "$XDG_CACHE_HOME/bat"
+    printf 'changed again\n' > "$GRAPHITE_ROOT/configs/test/source"
+    (unset GRAPHITE_SANDBOX; transaction_run core,terminal apply)
+    [[ $(cat "$HOME/.zshrc") == 'changed again' ]]
+fi
+printf 'All transaction tests passed.\n' 
