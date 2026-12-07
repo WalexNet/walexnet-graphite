@@ -21,61 +21,162 @@ transaction_plan() {
     fi
 }
 
+# Atomic status replacement (not a power-loss durability guarantee).
+transaction_status() {
+    local status="$1" tmp
+    tmp=$(mktemp -- "$GRAPHITE_BACKUP_DIR/.status-XXXXXX") || return 1
+    if ! printf '%s\n' "$status" > "$tmp" || ! mv -Tf -- "$tmp" "$GRAPHITE_BACKUP_DIR/transaction.status"; then
+        rm -f -- "$tmp"; return 1
+    fi
+}
+
+transaction_check_pending() {
+    local file status
+    for file in "$GRAPHITE_BACKUP_ROOT"/*/transaction.status; do
+        [[ -e "$file" || -L "$file" ]] || continue
+        [[ -f "$file" && ! -L "$file" && ! -L "${file%/*}" ]] || return 1
+        status=$(cat -- "$file") || return 1
+        case "$status" in
+            completed|rolled-back|aborted|recovered) ;;
+            *) log_error "Unresolved transaction: $(basename -- "${file%/*}") ($status)."; return 1 ;;
+        esac
+    done
+}
+
+# Record directories absent before the first write. Only ancestors of planned
+# targets are recorded. Recovery removes them with rmdir, never rm -rf.
+transaction_record_dirs() {
+    local plan="$1" component src dst parent
+    local -A seen=()
+    local file="$GRAPHITE_BACKUP_DIR/created-dirs"
+    : > "$file" || return 1
+    while IFS=$'\t' read -r component src dst; do
+        backup_check_path "$dst" || return 1
+        parent="$dst"
+        while [[ "$parent" == */* ]]; do
+            parent=${parent%/*}
+            if [[ ! -e "$HOME/$parent" && ! -L "$HOME/$parent" && ! ${seen[$parent]+x} ]]; then
+                seen[$parent]=1
+                printf '%s\n' "$parent" >> "$file" || return 1
+            fi
+        done
+    done <<< "$plan"
+}
+
+transaction_cleanup_dirs() {
+    local dir kind rel found list
+    local file="$GRAPHITE_BACKUP_DIR/created-dirs"
+    [[ -e "$file" || -L "$file" ]] || return 0 # Older sandbox snapshots.
+    [[ -f "$file" && ! -L "$file" ]] || return 1
+    list=$(LC_ALL=C sort -ru -- "$file") || return 1
+    [[ -n "$list" ]] || return 0
+    # Validate all recorded names against snapshot destinations before removal.
+    while IFS= read -r dir; do
+        found=0
+        while IFS=$'\t' read -r kind rel; do
+            if [[ "$rel" == "$dir/"* ]]; then
+                backup_check_path "$rel" || return 1
+                found=1; break
+            fi
+        done < "$GRAPHITE_BACKUP_DIR/manifest.tsv"
+        (( found )) || return 1
+    done <<< "$list"
+    while IFS= read -r dir; do
+        [[ ! -L "$HOME/$dir" ]] || return 1
+        [[ -d "$HOME/$dir" ]] || continue
+        rmdir -- "$HOME/$dir" 2>/dev/null || log_warning "Keeping directory: $dir (not empty or not removable)."
+    done <<< "$list"
+}
+
+# Called only while the Graphite lock is held, after the explicit recovery plan.
+transaction_recover() {
+    local state
+    [[ -f "$GRAPHITE_BACKUP_DIR/transaction.status" && ! -L "$GRAPHITE_BACKUP_DIR/transaction.status" ]] || return 1
+    grep -Fxq "home=$HOME" "$GRAPHITE_BACKUP_DIR/metadata.conf" || {
+        log_error 'Recovery requires a snapshot explicitly bound to this HOME.'; return 1;
+    }
+    state=$(cat -- "$GRAPHITE_BACKUP_DIR/transaction.status") || return 1
+    case "$state" in
+        preparing)
+            log_info 'Preparation was interrupted before any configuration writes.'
+            [[ "$GRAPHITE_DRY_RUN" == 1 ]] || transaction_status aborted ;;
+        deploying|rollback-failed)
+            backup_restore || return 1
+            if [[ "$GRAPHITE_DRY_RUN" == 0 ]]; then
+                transaction_cleanup_dirs || return 1
+                transaction_status recovered || return 1
+            fi ;;
+        *) log_error "Snapshot is not recoverable in state: $state"; return 1 ;;
+    esac
+}
+
 transaction_run() (
-    local selected="$1" plan component src dst cache cmd snapshot status
-    local active=0
-    # This prototype intentionally requires an isolated HOME and state directory.
+    local selected="$1" plan changed='' component src dst cache='' cmd snapshot state='preparing' source_path mode
+    # Do not enable a real HOME until the cache and recovery policy is validated.
     [[ -n ${GRAPHITE_SANDBOX:-} && -d "$GRAPHITE_SANDBOX" && ! -L "$GRAPHITE_SANDBOX" &&
        "$HOME" == "$GRAPHITE_SANDBOX/home" && "$XDG_STATE_HOME" == "$GRAPHITE_SANDBOX/state" &&
        "$GRAPHITE_SANDBOX" == /tmp/* ]] || { log_error 'Sandbox required.'; return 1; }
-    [[ ! -L "$XDG_STATE_HOME" && ! -L "$XDG_STATE_HOME/walexnet-graphite" && ! -L "$XDG_STATE_HOME/walexnet-graphite/backups" ]] || return 1
     preflight_configs "$selected" || return 1
     plan=$(transaction_plan "$selected") || return 1
     [[ -n "$plan" ]] || { log_info 'No candidate files.'; return 0; }
+    backup_lock || return 1
+    transaction_check_pending || return 1
+    # Validate under the lock, and retain only entries whose bytes or mode differ.
     while IFS=$'\t' read -r component src dst; do
         GRAPHITE_DRY_RUN=1 config_install_file "$src" "$dst" 644 || return 1
+        case "$src" in vendor/zsh-transient-prompt/*) source_path="$GRAPHITE_ROOT/$src" ;; *) source_path="$GRAPHITE_ROOT/configs/$src" ;; esac
+        if [[ -f "$HOME/$dst" && ! -L "$HOME/$dst" ]] &&
+           cmp -s -- "$source_path" "$HOME/$dst" && [[ $(stat -c '%a' -- "$HOME/$dst") == 644 ]]; then
+            continue
+        fi
+        printf -v changed '%s%s\t%s\t%s\n' "$changed" "$component" "$src" "$dst"
     done <<< "$plan"
+    [[ -n "$changed" ]] || { log_success 'No changes required; no snapshot created.'; return 0; }
+    changed=${changed%$'\n'}
     GRAPHITE_DRY_RUN=0
     backup_begin || return 1
     snapshot="$GRAPHITE_BACKUP_DIR"
-    status="$snapshot/transaction.status"
-    printf 'preparing\n' > "$status" || return 1
-    # Capture every target before the first write. The snapshot is retained.
-    while IFS=$'\t' read -r component src dst; do
-        backup_capture "$dst" || return 1
-    done <<< "$plan"
     rollback() {
         local rc=$?
         trap - EXIT INT TERM
-        if (( active )); then
-            log_error "Transaction failed; restoring ${snapshot##*/}"
-            if backup_restore; then
-                printf 'rolled-back\n' > "$status"
-                log_info 'Rollback completed.'
-            else
-                printf 'rollback-failed\n' > "$status"
-                log_error "Manual recovery required: ${snapshot##*/}"
-            fi
-            [[ -z ${cache:-} ]] || rm -rf -- "$cache"
-            (( rc != 0 )) || rc=1
-        fi
+        case "$state" in
+            preparing)
+                transaction_status aborted || log_error "Cannot mark aborted snapshot: ${snapshot##*/}"
+                (( rc != 0 )) || rc=1 ;;
+            deploying)
+                log_error "Transaction failed; restoring ${snapshot##*/}"
+                if backup_restore && transaction_cleanup_dirs; then
+                    transaction_status rolled-back || { log_error 'Cannot record rollback status.'; exit 1; }
+                    log_info 'Rollback completed.'
+                else
+                    transaction_status rollback-failed || :
+                    log_error "Manual recovery required: ${snapshot##*/}"
+                fi
+                [[ -z "$cache" ]] || rm -rf -- "$cache"
+                (( rc != 0 )) || rc=1 ;;
+        esac
         exit "$rc"
     }
     trap rollback EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
-    active=1
-    printf 'deploying\n' > "$status" || return 1
+    transaction_status preparing || return 1
+    while IFS=$'\t' read -r component src dst; do
+        backup_capture "$dst" || return 1
+    done <<< "$changed"
+    transaction_record_dirs "$changed" || return 1
+    transaction_status deploying || return 1
+    state=deploying
     while IFS=$'\t' read -r component src dst; do
         config_install_file "$src" "$dst" 644 || return 1
-    done <<< "$plan"
-    if grep -q $'^bat\t' <<< "$plan"; then
+    done <<< "$changed"
+    if grep -q $'^bat\t' <<< "$changed"; then
         cmd=$(actions_bat_command) || return 1
         cache=$(mktemp -d -- "$snapshot/bat-cache-XXXXXX") || return 1
         env -u BAT_THEME BAT_CACHE_PATH="$cache" BAT_CONFIG_DIR="$HOME/.config/bat" \
             BAT_CONFIG_PATH="$HOME/.config/bat/config" "$cmd" cache --build || return 1
     fi
-    printf 'completed\n' > "$status" || return 1
-    active=0
+    transaction_status completed || return 1
+    state=completed
     log_success "Sandbox transaction completed: ${snapshot##*/}"
 )

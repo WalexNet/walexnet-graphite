@@ -16,11 +16,15 @@ source "$SCRIPT_DIR/lib/detect.sh"
 source "$SCRIPT_DIR/lib/packages.sh"
 source "$SCRIPT_DIR/lib/profiles.sh"
 source "$SCRIPT_DIR/lib/modules.sh"
+for library in backup config manifest actions preflight transaction; do
+    source "$SCRIPT_DIR/lib/$library.sh"
+done
 
 # Installation is not enabled in this development stage.
 GRAPHITE_DRY_RUN=1
 
 GRAPHITE_ACTION="help"
+GRAPHITE_PLAN_MODE=""
 GRAPHITE_SELECTED_PROFILE=""
 GRAPHITE_REQUESTED_MODULES=()
 GRAPHITE_SELECTED_MODULES=()
@@ -45,7 +49,8 @@ Profiles and modules:
     --list-modules       List available modules
     --profile NAME       Select an installation profile
     --modules LIST       Select additional or custom modules
-    --dry-run            Generate an installation plan
+    --dry-run            Generate package and configuration plans
+    --sandbox            Deploy configuration files in a temporary HOME
 
 Examples:
     ./install.sh --detect
@@ -61,7 +66,8 @@ Examples:
 License:
     GNU General Public License v3.0 or later
 
-This development version does not modify the system.
+The sandbox does not install packages or modify your actual HOME.
+--apply remains disabled pending real Bat cache recovery tests.
 EOF
 }
 
@@ -131,7 +137,10 @@ parse_arguments() {
                 shift
                 ;;
 
-            --dry-run)
+            --dry-run|--sandbox)
+                [[ -z "$GRAPHITE_PLAN_MODE" || "$GRAPHITE_PLAN_MODE" == "$1" ]] ||
+                    die "Choose only one of --dry-run and --sandbox."
+                GRAPHITE_PLAN_MODE="$1"
                 GRAPHITE_DRY_RUN=1
                 GRAPHITE_ACTION="plan"
                 ;;
@@ -287,6 +296,28 @@ installation_plan() {
     modules_collect "${GRAPHITE_SELECTED_MODULES[@]}"
 
     modules_show_plan
+
+    local selected
+    selected=$(IFS=,; printf '%s' "${GRAPHITE_SELECTED_MODULES[*]}")
+    section "Configuration plan (currently installed applications)"
+    manifest_plan "$selected" || die "Configuration plan failed."
+    if [[ "$GRAPHITE_PLAN_MODE" == --sandbox ]]; then
+        section "Isolated configuration deployment"
+        "$SCRIPT_DIR/scripts/test-deployment.sh" --modules "$selected" || die "Sandbox deployment failed."
+    else
+        section "Configuration preflight"
+        preflight_configs "$selected" || die "Configuration preflight failed."
+        # Also validate both vendor destinations, which are not rows of manifest.tsv.
+        local plan component src dst
+        plan=$(transaction_plan "$selected") || die "Expanded plan failed."
+        if [[ -n "$plan" ]]; then
+            while IFS=$'\t' read -r component src dst; do
+                [[ "$src" == vendor/* ]] || continue
+                config_install_file "$src" "$dst" 644 || die "Vendor preflight failed."
+            done <<< "$plan"
+        fi
+        log_success "No files or packages changed."
+    fi
 }
 
 main() {

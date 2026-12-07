@@ -32,9 +32,51 @@ backup_check_path() {
     done
 }
 
+# Require a normalized absolute directory path with no symlink ancestors.
+backup_safe_directory_path() {
+    local path="$1" part current=''
+    local -a parts=()
+    [[ "$path" == /* && "$path" != / && "$path" != */ &&
+       "$path" != *$'\n'* && "$path" != *$'\t'* &&
+       "$path" != *//* && "/$path/" != *'/../'* && "/$path/" != *'/./'* ]] || return 1
+    IFS=/ read -r -a parts <<< "${path#/}"
+    for part in "${parts[@]}"; do
+        current="$current/$part"
+        [[ ! -L "$current" && ( ! -e "$current" || -d "$current" ) ]] || {
+            log_error "Unsafe state or HOME directory: $current"; return 1;
+        }
+    done
+}
+
 backup_init_state() {
     GRAPHITE_BACKUP_ROOT="${XDG_STATE_HOME:-$HOME/.local/state}/walexnet-graphite/backups"
-    [[ "$GRAPHITE_BACKUP_ROOT" == /* ]] || { log_error 'State path must be absolute.'; return 1; }
+    backup_safe_directory_path "$HOME" && [[ -d "$HOME" && -O "$HOME" ]] || {
+        log_error 'HOME must be a real directory owned by the current user.'; return 1;
+    }
+    backup_safe_directory_path "$GRAPHITE_BACKUP_ROOT" || return 1
+    if [[ -d "$GRAPHITE_BACKUP_ROOT" ]]; then
+        local mode
+        mode=$(stat -c '%a' -- "$GRAPHITE_BACKUP_ROOT") || return 1
+        [[ -O "$GRAPHITE_BACKUP_ROOT" && "$mode" == 700 ]] || {
+            log_error 'Backup directory must be owned by the user and have mode 700.'; return 1;
+        }
+    fi
+    return 0
+}
+
+# Advisory lock on the directory itself; no lock-file symlink is followed.
+# Call from a subshell or a dedicated script, so exit releases the descriptor.
+backup_lock() {
+    backup_init_state || return 1
+    command -v flock >/dev/null 2>&1 || { log_error 'flock is required.'; return 1; }
+    (umask 077; mkdir -p -- "$GRAPHITE_BACKUP_ROOT") || return 1
+    backup_init_state || return 1
+    exec {GRAPHITE_BACKUP_LOCK_FD}< "$GRAPHITE_BACKUP_ROOT" || return 1
+    if ! flock -n "$GRAPHITE_BACKUP_LOCK_FD"; then
+        exec {GRAPHITE_BACKUP_LOCK_FD}<&-
+        log_error 'Another Graphite deployment or restore is running.'
+        return 1
+    fi
 }
 
 backup_begin() {
@@ -45,9 +87,10 @@ backup_begin() {
     fi
     [[ "$GRAPHITE_DRY_RUN" == 0 ]] || return 1
     (umask 077; mkdir -p -- "$GRAPHITE_BACKUP_ROOT") || return 1
+    backup_init_state || return 1
     GRAPHITE_BACKUP_DIR="$(mktemp -d -- "$GRAPHITE_BACKUP_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")" || return 1
     (umask 077; mkdir -- "$GRAPHITE_BACKUP_DIR/files" &&
-        printf 'format=1\nversion=%s\nuid=%s\n' "$GRAPHITE_VERSION" "$UID" > "$GRAPHITE_BACKUP_DIR/metadata.conf" &&
+        printf 'format=1\nversion=%s\nuid=%s\nhome=%s\n' "$GRAPHITE_VERSION" "$UID" "$HOME" > "$GRAPHITE_BACKUP_DIR/metadata.conf" &&
         : > "$GRAPHITE_BACKUP_DIR/manifest.tsv") || return 1
     log_info "Snapshot: ${GRAPHITE_BACKUP_DIR##*/}"
 }
@@ -80,11 +123,18 @@ backup_open() {
     backup_init_state || return 1
     [[ "$id" =~ ^[0-9]{8}T[0-9]{6}Z-[a-zA-Z0-9]{6}$ ]] || { log_error 'Invalid snapshot ID.'; return 1; }
     GRAPHITE_BACKUP_DIR="$GRAPHITE_BACKUP_ROOT/$id"
-    [[ -d "$GRAPHITE_BACKUP_DIR" && ! -L "$GRAPHITE_BACKUP_DIR" &&
+    [[ -d "$GRAPHITE_BACKUP_DIR" && ! -L "$GRAPHITE_BACKUP_DIR" && -O "$GRAPHITE_BACKUP_DIR" &&
+       $(stat -c '%a' -- "$GRAPHITE_BACKUP_DIR") == 700 &&
        -f "$GRAPHITE_BACKUP_DIR/manifest.tsv" && ! -L "$GRAPHITE_BACKUP_DIR/manifest.tsv" &&
        -f "$GRAPHITE_BACKUP_DIR/metadata.conf" && ! -L "$GRAPHITE_BACKUP_DIR/metadata.conf" ]] || return 1
     grep -Fxq 'format=1' "$GRAPHITE_BACKUP_DIR/metadata.conf" &&
-        grep -Fxq "uid=$UID" "$GRAPHITE_BACKUP_DIR/metadata.conf"
+        grep -Fxq "uid=$UID" "$GRAPHITE_BACKUP_DIR/metadata.conf" || return 1
+    # Legacy snapshots remain readable; newer snapshots are tied to their HOME.
+    if grep -q '^home=' "$GRAPHITE_BACKUP_DIR/metadata.conf"; then
+        grep -Fxq "home=$HOME" "$GRAPHITE_BACKUP_DIR/metadata.conf" || {
+            log_error 'Snapshot belongs to a different HOME.'; return 1;
+        }
+    fi
 }
 
 backup_list() {

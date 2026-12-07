@@ -11,6 +11,7 @@ preflight_configs() (
         log_error 'Custom XDG_CONFIG_HOME, XDG_DATA_HOME or ZDOTDIR: deployment not supported yet.'; return 1;
     }
     [[ "$HOME" == /* && -d "$HOME" && ! -L "$HOME" ]] || return 1
+    backup_init_state || return 1
     plan=$(manifest_plan "$selected") || return 1
     while IFS=$'\t' read -r state mod component src dst; do
         [[ "$state" == candidate ]] || continue

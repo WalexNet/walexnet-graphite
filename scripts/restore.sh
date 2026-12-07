@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 source "$ROOT/lib/common.sh"
 source "$ROOT/lib/backup.sh"
+source "$ROOT/lib/transaction.sh"
 require_non_root
 GRAPHITE_DRY_RUN=1
 if [[ $# == 0 || "${1:-}" == --help ]]; then
@@ -27,6 +28,16 @@ backup_restore "$path" || die 'Restore plan failed.'
 if [[ "$mode" == --apply ]]; then
     log_warning 'Restoring may overwrite or remove current files, including changes made after the snapshot.'
     confirm 'Apply this restore plan?' || die 'Cancelled.'
+    backup_lock || die 'Cannot acquire restore lock.'
+    transaction_check_pending || die 'Resolve unfinished transactions before restoring another snapshot.'
+    backup_open "$id" || die 'Snapshot changed or is unavailable.'
+    if [[ -e "$GRAPHITE_BACKUP_DIR/transaction.status" || -L "$GRAPHITE_BACKUP_DIR/transaction.status" ]]; then
+        [[ -f "$GRAPHITE_BACKUP_DIR/transaction.status" && ! -L "$GRAPHITE_BACKUP_DIR/transaction.status" ]] || die 'Unsafe transaction status.'
+        case "$(cat -- "$GRAPHITE_BACKUP_DIR/transaction.status")" in
+            completed|rolled-back|recovered) ;;
+            *) die 'Incomplete transaction. Use scripts/recover-transaction.sh.' ;;
+        esac
+    fi
     GRAPHITE_DRY_RUN=0
     backup_restore "$path" || die 'Restore failed; some entries may already have been restored.'
     log_success 'Restore completed.'

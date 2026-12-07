@@ -18,6 +18,7 @@ cat > "$T/bin/bat" <<'SH'
 #!/bin/sh
 [ "$*" = 'cache --build' ] && [ -d "$BAT_CACHE_PATH" ] || exit 2
 printf 'cache' > "$BAT_CACHE_PATH/mock"
+if [ "${SIGNAL_BAT:-0}" = 1 ]; then kill -TERM "$PPID"; exit 0; fi
 [ "${FAIL_BAT:-0}" = 0 ]
 SH
 chmod +x "$T/bin/bat"; export PATH="$T/bin:$PATH"
@@ -31,7 +32,12 @@ manifest_plan() {
 if FAIL_BAT=1 transaction_run core,terminal; then exit 1; fi
 [[ $(cat "$HOME/.zshrc") == old && $(stat -c %a "$HOME/.zshrc") == 600 ]]
 [[ ! -e "$HOME/.config/bat/config" && ! -e "$HOME/.config/zsh/zsh-transient-prompt/LICENSE" ]]
+[[ ! -e "$HOME/.config" ]]
 grep -qx rolled-back "$T/state/walexnet-graphite/backups/"*/transaction.status
+# SIGTERM during post-install must roll back, too.
+rc=0
+SIGNAL_BAT=1 transaction_run core,terminal || rc=$?
+[[ "$rc" == 143 && $(cat "$HOME/.zshrc") == old && ! -e "$HOME/.config" ]]
 # Fail on the second actual move; restoration must still work.
 mv() {
     if [[ ${*: -1} == "$HOME/.config/bat/config" && ${*: -2:1} == *'.graphite-install-'* ]]; then return 1; fi
@@ -45,5 +51,8 @@ transaction_run core,terminal
 cmp "$V/LICENSE" "$HOME/.config/zsh/zsh-transient-prompt/LICENSE"
 cmp "$V/transient-prompt.zsh-theme" "$HOME/.config/zsh/zsh-transient-prompt/transient-prompt.zsh-theme"
 [[ ! -e "$HOME/.config/conky/test" ]]
+before=$(find "$XDG_STATE_HOME/walexnet-graphite/backups" -mindepth 1 -maxdepth 1 -type d | wc -l)
 transaction_run core,terminal
+after=$(find "$XDG_STATE_HOME/walexnet-graphite/backups" -mindepth 1 -maxdepth 1 -type d | wc -l)
+[[ "$before" == "$after" ]]
 printf 'All transaction tests passed.\n'

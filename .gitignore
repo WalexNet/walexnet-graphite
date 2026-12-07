@@ -30,3 +30,6 @@ __pycache__/
 .env
 .env.local
 *.local.conf
+
+# Editor-generated state (never distribute local paths or undo history)
+/configs/micro/buffers/
