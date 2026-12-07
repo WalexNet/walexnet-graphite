@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# WalexNET Graphite
+[[ -o interactive ]] || return
+GRAPHITE_ZSH_DIR="${GRAPHITE_ZSH_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/zsh}"
+for graphite_part in exports aliases functions keybindings; do
+    [[ ! -r "$GRAPHITE_ZSH_DIR/$graphite_part.zsh" ]] || source "$GRAPHITE_ZSH_DIR/$graphite_part.zsh"
+done
+unset graphite_part
+autoload -Uz compinit
+compinit
+if [[ -n ${KITTY_VENV:-} && -f "$KITTY_VENV/bin/activate" ]]; then
+    source "$KITTY_VENV/bin/activate"
+    unset KITTY_VENV
+fi
+[[ ! -r "$GRAPHITE_ZSH_DIR/aliases.local.zsh" ]] || source "$GRAPHITE_ZSH_DIR/aliases.local.zsh"
+[[ ! -r "$GRAPHITE_ZSH_DIR/local.zsh" ]] || source "$GRAPHITE_ZSH_DIR/local.zsh"
+if (( $+commands[starship] )); then
+    eval "$(starship init zsh)"
+else
+    PROMPT='%F{cyan}%m %~%f %# '
+fi
+[[ ! -r "$GRAPHITE_ZSH_DIR/plugins.zsh" ]] || source "$GRAPHITE_ZSH_DIR/plugins.zsh"
+[[ ! -r "$GRAPHITE_ZSH_DIR/startup.zsh" ]] || source "$GRAPHITE_ZSH_DIR/startup.zsh"

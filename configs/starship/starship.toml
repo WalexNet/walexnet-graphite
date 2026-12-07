@@ -1,4 +1,26 @@
-format = '[░▒▓](#45c4b0)$hostname[\ue0b4](fg:#45c4b0 bg:#284b63)$directory[\ue0b4](fg:#284b63 bg:#26323c)$git_branch$git_status$python$nodejs$rust$golang$php$c$time[\ue0b4 ](fg:#26323c)$line_break$character'
+
+"$schema" = "https://starship.rs/config-schema.json"
+
+# WalexNET Graphite - Starship
+format = """
+[░▒▓](#45c4b0)\
+$hostname\
+[](fg:#45c4b0 bg:#284b63)\
+$directory\
+[](fg:#284b63 bg:#26323c)\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$bun\
+$rust\
+$golang\
+$php\
+$c\
+$time\
+[ ](fg:#26323c)\
+\n$character"""
+
 add_newline = false
 
 [hostname]
@@ -7,35 +29,31 @@ format = "[ $hostname ]($style)"
 style = "bold fg:#171b22 bg:#45c4b0"
 
 [directory]
-format = "[ $path ]($style)"
 style = "fg:#d8dee9 bg:#284b63"
+format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
 
+[directory.substitutions]
+"Documentos" = "󰈙 "
+"Descargas" = " "
+"Imágenes" = " "
+"Música" = " "
+"proyectos" = "󰲋 proyectos"
+
 [git_branch]
 symbol = ""
-format = "[ $symbol $branch ]($style)"
 style = "fg:#45c4b0 bg:#26323c"
+format = "[ $symbol $branch ]($style)"
 
 [git_status]
-format = "[$all_status$ahead_behind]($style)"
 style = "fg:#ff7043 bg:#26323c"
-
-[time]
-disabled = false
-format = "[  $time ]($style)"
-time_format = "%H:%M"
-style = "fg:#d8dee9 bg:#26323c"
-
-[character]
-success_symbol = "[❯](bold #45c4b0)"
-error_symbol = "[❯](bold #ff7043)"
-vimcmd_symbol = "[❮](bold #45c4b0)"
+format = "[$all_status$ahead_behind]($style)"
 
 [python]
 symbol = ""
 style = "fg:#ebcb8b bg:#26323c"
-format = "[ $symbol $version ( $virtualenv) ]($style)"
+format = "[ $symbol $version( $virtualenv) ]($style)"
 
 [nodejs]
 symbol = ""
@@ -60,4 +78,20 @@ format = "[ $symbol $version ]($style)"
 [c]
 symbol = ""
 style = "fg:#81a1c1 bg:#26323c"
+format = "[ $symbol $version ]($style)"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "fg:#d8dee9 bg:#26323c"
+format = "[  $time ]($style)"
+
+[character]
+success_symbol = "[❯](bold #45c4b0)"
+error_symbol = "[❯](bold #ff7043)"
+vimcmd_symbol = "[❮](bold #45c4b0)"
+
+[bun]
+symbol = ""
+style = "fg:#98c379 bg:#26323c"
 format = "[ $symbol $version ]($style)"
