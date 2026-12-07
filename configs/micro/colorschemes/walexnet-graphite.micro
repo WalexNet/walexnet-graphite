@@ -1,0 +1,76 @@
+# ==================================================
+# WalexNET Graphite
+# Custom Micro colorscheme
+# ==================================================
+
+# Editor
+color-link default "#d8dee9,#171b22"
+color-link cursor-line "#222832"
+color-link color-column "#20262e"
+color-link line-number "#687583,#171b22"
+color-link current-line-number "#45c4b0,#222832"
+color-link selection "#ffffff,#284b63"
+color-link indent-char "#46525f"
+color-link trailingws "#ff7043"
+color-link tab-error "#ff7043"
+color-link match-brace "#45c4b0,#284b63"
+
+# Interface
+color-link statusline "#d8dee9,#284b63"
+color-link tabbar "#8aacc4,#222832"
+color-link activetab "#45c4b0,#284b63"
+color-link divider "#343e49"
+color-link scrollbar "#52616d"
+color-link message "#d8dee9,#171b22"
+color-link error-message "#ff7043,#171b22"
+color-link warning-message "#e5c07b,#171b22"
+
+# Comments
+color-link comment "italic #84919e"
+color-link comment.todo "bold #e5c07b"
+
+# Identifiers
+color-link identifier "#61afef"
+color-link identifier.class "#e5c07b"
+color-link identifier.var "#d8dee9"
+color-link identifier.macro "#c678dd"
+color-link identifier.function "#45c4b0"
+
+# Constants and literals
+color-link constant "#d19a66"
+color-link constant.number "#d19a66"
+color-link constant.string "#98c379"
+color-link constant.string.char "#98c379"
+color-link constant.bool "#d19a66"
+color-link constant.specialChar "#e5c07b"
+
+# Statements and keywords
+color-link statement "bold #c678dd"
+color-link statement.keyword "bold #c678dd"
+color-link statement.operator "#56b6c2"
+
+# Preprocessor and types
+color-link preproc "#c678dd"
+color-link type "#e5c07b"
+color-link special "#45c4b0"
+
+# Symbols and operators
+color-link symbol "#abb2bf"
+color-link symbol.brackets "#abb2bf"
+color-link symbol.operator "#56b6c2"
+color-link symbol.tag "#e06c75"
+
+# Additional highlighting
+color-link underlined "underline #61afef"
+color-link error "#e06c75"
+color-link todo "bold #e5c07b"
+
+# Diff and version control
+color-link diff-added "#45c4b0"
+color-link diff-modified "#e5c07b"
+color-link diff-deleted "#ff7043"
+
+# Search and gutter
+color-link hlsearch "#171b22,#e5c07b"
+color-link gutter-error "#ff7043"
+color-link gutter-warning "#e5c07b"

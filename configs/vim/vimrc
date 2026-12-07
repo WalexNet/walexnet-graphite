@@ -1,0 +1,172 @@
+
+" ============================================================
+" WalexNET Graphite
+" Vim configuration
+" ============================================================
+
+set nocompatible
+set encoding=utf-8
+set fileencodings=utf-8,latin1
+
+" ------------------------------------------------------------
+" Appearance
+" ------------------------------------------------------------
+
+set background=dark
+syntax enable
+filetype plugin indent on
+
+if exists('+termguicolors')
+    set termguicolors
+endif
+
+colorscheme walexnet-graphite
+
+set number
+set relativenumber
+set numberwidth=4
+set cursorline
+set colorcolumn=100
+set signcolumn=yes
+set scrolloff=5
+set sidescrolloff=5
+set showmatch
+set matchtime=2
+set nowrap
+
+" ------------------------------------------------------------
+" Indentation
+" ------------------------------------------------------------
+
+set tabstop=4
+set shiftwidth=4
+set softtabstop=4
+set expandtab
+set autoindent
+set smartindent
+
+" ------------------------------------------------------------
+" Search
+" ------------------------------------------------------------
+
+set incsearch
+set hlsearch
+set ignorecase
+set smartcase
+
+" ------------------------------------------------------------
+" Editing
+" ------------------------------------------------------------
+
+set backspace=indent,eol,start
+set hidden
+set history=1000
+set undolevels=1000
+if has('persistent_undo')
+    let &undodir = expand('~/.vim/undo') . '//'
+    if !isdirectory(expand('~/.vim/undo'))
+        call mkdir(expand('~/.vim/undo'), 'p', 0700)
+    endif
+    set undofile
+endif
+set autoread
+set confirm
+set wildmenu
+set wildmode=longest:full,full
+set completeopt=menuone,noselect
+set mouse=a
+
+" ------------------------------------------------------------
+" Interface
+" ------------------------------------------------------------
+
+set laststatus=2
+set showcmd
+set showmode
+set ruler
+set cmdheight=1
+set splitbelow
+set splitright
+set shortmess+=I
+
+" ------------------------------------------------------------
+" Invisible characters
+" ------------------------------------------------------------
+
+set listchars=tab:│·,trail:·,extends:›,precedes:‹,nbsp:·
+set list
+
+" ------------------------------------------------------------
+" Status line
+" ------------------------------------------------------------
+
+function! GraphiteMode() abort
+    let l:mode = mode()
+    if l:mode =~# '^i'
+        return 'INSERT'
+    elseif l:mode ==# 'v' || l:mode ==# 'V' || l:mode ==# "\<C-v>"
+        return 'VISUAL'
+    elseif l:mode =~# '^R'
+        return 'REPLACE'
+    elseif l:mode =~# '^n'
+        return 'NORMAL'
+    endif
+    return toupper(l:mode)
+endfunction
+
+set statusline=
+set statusline+=%#GraphiteStatusMode#
+set statusline+=\ %{GraphiteMode()}\ 
+set statusline+=%#StatusLine#
+set statusline+=\ %t
+set statusline+=%m
+set statusline+=%r
+set statusline+=%=
+set statusline+=\ %{&filetype==''?'text':&filetype}
+set statusline+=\ │\ %{&fileencoding==''?&encoding:&fileencoding}
+set statusline+=\ │\ %{&fileformat}
+set statusline+=%#GraphiteStatusPosition#
+set statusline+=\ %l:%c
+set statusline+=\ │\ %p%%\ 
+
+" ------------------------------------------------------------
+" Keyboard shortcuts
+" ------------------------------------------------------------
+
+let mapleader=" "
+
+nnoremap <silent> <leader>w :write<CR>
+nnoremap <silent> <leader>q :quit<CR>
+nnoremap <silent> <leader>h :nohlsearch<CR>
+nnoremap <silent> <leader>n :set number!<CR>
+nnoremap <silent> <leader>r :set relativenumber!<CR>
+nnoremap <silent> <leader>l :set list!<CR>
+nnoremap <silent> <leader>t :tabnew<CR>
+nnoremap <silent> <leader>e :Explore<CR>
+
+" Window navigation
+
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" Preserve selection after indentation
+
+vnoremap < <gv
+vnoremap > >gv
+
+" ------------------------------------------------------------
+" File type preferences
+" ------------------------------------------------------------
+
+augroup WalexNETGraphite
+    autocmd!
+
+    autocmd FileType python setlocal tabstop=4 shiftwidth=4 softtabstop=4 expandtab
+    autocmd FileType yaml setlocal tabstop=2 shiftwidth=2 softtabstop=2 expandtab
+    autocmd FileType json setlocal tabstop=2 shiftwidth=2 softtabstop=2 expandtab
+    autocmd FileType html,css,javascript setlocal tabstop=2 shiftwidth=2 softtabstop=2 expandtab
+    autocmd FileType make setlocal noexpandtab tabstop=8
+    autocmd FileType markdown,text setlocal wrap linebreak
+augroup END

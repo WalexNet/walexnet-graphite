@@ -1,0 +1,83 @@
+{
+    "colorscheme": "walexnet-graphite",
+    "autoindent": true,
+    "autosave": 0,
+    "backup": true,
+    "basename": true,
+    "clipboard": "internal",
+    "colorcolumn": 80,
+    "cursorline": true,
+    "diffgutter": true,
+    "divchars": "│─",
+    "divreverse": false,
+    "hlsearch": true,
+    "hltrailingws": true,
+    "indentchar": "│",
+    "infobar": true,
+    "keymenu": false,
+    "matchbrace": true,
+    "matchbracestyle": "highlight",
+    "mouse": true,
+    "relativeruler": false,
+    "ruler": true,
+    "savecursor": true,
+    "savehistory": true,
+    "saveundo": true,
+    "scrollbar": true,
+    "scrollbarchar": "▐",
+    "scrollmargin": 4,
+    "scrollspeed": 3,
+    "smartpaste": true,
+    "softwrap": false,
+    "splitbottom": true,
+    "splitright": true,
+    "statusline": true,
+    "statusformatl": " $(filename) $(modified) │ Ln $(line), Col $(col) │ $(opt:filetype) │ $(opt:encoding) ",
+    "statusformatr": " $(percentage)% │ WalexNET Graphite ",
+    "syntax": true,
+    "tabalways": true,
+    "tabreverse": false,
+    "tabsize": 4,
+    "tabstospaces": true,
+    "useprimary": false,
+    "ft:python": {
+        "tabsize": 4,
+        "tabstospaces": true
+    },
+    "ft:yaml": {
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "ft:json": {
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "ft:javascript": {
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "ft:pascal": {
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "ft:markdown": {
+        "softwrap": true,
+        "wordwrap": true
+    },
+    "ft:makefile": {
+        "tabsize": 4,
+        "tabstospaces": false
+    },
+    "glob:*.yml": {
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:*.yaml": {
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:*.toml": {
+        "tabsize": 2,
+        "tabstospaces": true
+    }
+}
