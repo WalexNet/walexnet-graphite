@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-for lib in common backup config manifest actions preflight transaction uninstall; do source "$ROOT/lib/$lib.sh"; done
+for lib in common backup config manifest actions preflight transaction uninstall undo-uninstall; do source "$ROOT/lib/$lib.sh"; done
 GRAPHITE_SANDBOX=$(mktemp -d /tmp/graphite-uninstall-bat-XXXXXX)
 trap 'rm -rf -- "$GRAPHITE_SANDBOX"' EXIT
 T=$GRAPHITE_SANDBOX
@@ -53,6 +53,17 @@ uninstall_run core 1
 [[ -z $(registry_index) && $(cat "$HOME/.config/bat/config") == 'personal config' ]]
 [[ ! -e "$HOME/.config/bat/themes/walexnet-graphite.tmTheme" && -f "$HOME/.config/bat/themes/personal.tmTheme" ]]
 [[ $(cat "$XDG_CACHE_HOME/bat/mock") == personal.tmTheme && $(cat "$XDG_CACHE_HOME/bat/keep") == unrelated ]]
+journals=$(registry_journals)
+IFS=$'\t' read -r seq undo_id <<< "${journals##*$'\n'}"
+printf 'later theme\n' > "$HOME/.config/bat/themes/later.tmTheme"
+if FAIL_PUBLISH=1 undo_uninstall_run "$undo_id"; then exit 1; fi
+[[ -z $(registry_index) && ! -e "$HOME/.config/bat/themes/walexnet-graphite.tmTheme" ]]
+[[ $(cat "$XDG_CACHE_HOME/bat/mock") == personal.tmTheme ]]
+undo_uninstall_run "$undo_id"
+[[ $(wc -l <<< "$(registry_index)") == 2 ]]
+grep -q later "$XDG_CACHE_HOME/bat/mock"
+grep -q graphite "$XDG_CACHE_HOME/bat/mock"
+uninstall_run core 1
 transaction_run core
 grep -q graphite "$XDG_CACHE_HOME/bat/mock"
 printf 'All Bat uninstall sandbox tests passed.\n'

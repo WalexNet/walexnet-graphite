@@ -66,11 +66,12 @@ registry_record() {
 # Build the index from committed journals. First original is immutable;
 # later records update only the expected installed state.
 registry_index() (
-    local journals n id mod component dst kind original hash mode extra d
+    local journals n id mod component dst kind original hash mode extra d cutoff="${1:-999999999}"
     local -A first=() last=() orig=() origmode=() modules=() components=() hashes=() modes=() seen=()
     journals=$(registry_journals) || return 1
     [[ -n "$journals" ]] || return 0
     while IFS=$'\t' read -r n id; do
+        (( n <= cutoff )) || break
         backup_open "$id" || return 1
         d=$GRAPHITE_BACKUP_DIR
         while IFS=$'\t' read -r mod component dst kind original hash mode extra; do

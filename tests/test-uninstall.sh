@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-for lib in common backup config manifest actions preflight transaction uninstall adoption; do source "$ROOT/lib/$lib.sh"; done
+for lib in common backup config manifest actions preflight transaction uninstall adoption undo-uninstall; do source "$ROOT/lib/$lib.sh"; done
 GRAPHITE_SANDBOX=$(mktemp -d /tmp/graphite-registry-XXXXXX)
 trap 'rm -rf -- "$GRAPHITE_SANDBOX"' EXIT
 T=$GRAPHITE_SANDBOX
@@ -58,6 +58,21 @@ uninstall_run editors
 [[ -z $(registry_index) && $(cat "$HOME/.vimrc") == original && $(stat -c %a "$HOME/.vimrc") == 600 ]]
 [[ ! -e "$HOME/.vim/colors/new.vim" && -f "$HOME/.vim/colors/existing.vim" ]]
 uninstall_run editors
+journals=$(registry_journals)
+IFS=$'\t' read -r seq undo_id <<< "${journals##*$'\n'}"
+[[ -n $(undo_uninstall_plan "$undo_id") ]]
+printf 'personal\n' >> "$HOME/.vimrc"
+if undo_uninstall_plan "$undo_id"; then exit 1; fi
+printf 'original\n' > "$HOME/.vimrc"
+# Force a failure after the first restore, then verify both files and index.
+if (uninstall_check_current() { return 1; }; undo_uninstall_run "$undo_id"); then exit 1; fi
+[[ -z $(registry_index) && $(cat "$HOME/.vimrc") == original && ! -e "$HOME/.vim/colors/new.vim" ]]
+undo_uninstall_run "$undo_id"
+[[ $(cat "$HOME/.vimrc") == v2 && -f "$HOME/.vim/colors/new.vim" ]]
+[[ $(wc -l <<< "$(registry_index)") == 2 ]]
+if undo_uninstall_plan "$undo_id"; then exit 1; fi
+uninstall_run editors
+[[ -z $(registry_index) && $(cat "$HOME/.vimrc") == original && ! -e "$HOME/.vim/colors/new.vim" ]]
 # Simulate a legacy snapshot and a user recreating the removed file with
 # identical bytes: historical adoption must not reacquire ownership.
 (

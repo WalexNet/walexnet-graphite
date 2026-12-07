@@ -25,3 +25,19 @@ Bat files are deferred as a group. The public plan still defers Bat and public
 apply remains disabled. The new automated test uses a mock Bat executable;
 actual Bat compatibility must be validated separately. No historical cache is
 adopted or restored as the baseline. The staged cache is retained in the snapshot.
+
+### Undo a completed uninstall (experimental)
+
+`./scripts/undo-uninstall.sh --snapshot ID --dry-run` previews the latest committed
+registry journal if it is an uninstall. No public apply is available. The internal
+`undo_uninstall_run` is sandbox-only. All destinations must still match the
+post-uninstall baseline (original bytes/mode or absence), and the uninstall
+backup must match the prior installed SHA-256 and mode. A conflict rejects the
+entire operation. The undo takes a new snapshot of this baseline, reinstates the
+saved Graphite bytes, and commits a new normal registry entry. The original
+baseline is therefore equivalent in bytes and mode, but its snapshot ID changes.
+Bat cache is rebuilt from current themes, including subsequent additions, with
+rollback on failure. Historic snapshots are retained. The generic restore script
+refuses uninstall and undo journals; generic restoration of older installation
+snapshots is not yet registry-aware. Concurrent external writes and power loss
+are not covered by the advisory lock or atomic status marker.

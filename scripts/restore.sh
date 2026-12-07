@@ -25,6 +25,7 @@ done
 [[ -n "$id" ]] || die 'Snapshot ID required.'
 backup_open "$id" || die 'Invalid or missing snapshot.'
 [[ ! -e "$GRAPHITE_BACKUP_DIR/adoption.kind" && ! -L "$GRAPHITE_BACKUP_DIR/adoption.kind" ]] || die 'Adoption journal is not a restore snapshot.'
+[[ ! -e "$GRAPHITE_BACKUP_DIR/undo-uninstall.source" && ! -L "$GRAPHITE_BACKUP_DIR/undo-uninstall.source" ]] || die 'Undo journal requires registry-aware restoration.'
 [[ ! -e "$GRAPHITE_BACKUP_DIR/uninstall.kind" && ! -L "$GRAPHITE_BACKUP_DIR/uninstall.kind" ]] || die 'Uninstall journal requires registry-aware restoration (not supported yet).'
 if [[ -e "$GRAPHITE_BACKUP_DIR/bat-journal/ready" ]]; then
     [[ -z "$path" ]] || die 'Snapshots containing a Bat cache require full restore.'
@@ -38,6 +39,7 @@ if [[ "$mode" == --apply ]]; then
     transaction_check_pending || die 'Resolve unfinished transactions before restoring another snapshot.'
     backup_open "$id" || die 'Snapshot changed or is unavailable.'
     [[ ! -e "$GRAPHITE_BACKUP_DIR/adoption.kind" && ! -L "$GRAPHITE_BACKUP_DIR/adoption.kind" ]] || die 'Adoption journal is not a restore snapshot.'
+[[ ! -e "$GRAPHITE_BACKUP_DIR/undo-uninstall.source" && ! -L "$GRAPHITE_BACKUP_DIR/undo-uninstall.source" ]] || die 'Undo journal requires registry-aware restoration.'
 [[ ! -e "$GRAPHITE_BACKUP_DIR/uninstall.kind" && ! -L "$GRAPHITE_BACKUP_DIR/uninstall.kind" ]] || die 'Uninstall journal requires registry-aware restoration (not supported yet).'
     if [[ -e "$GRAPHITE_BACKUP_DIR/transaction.status" || -L "$GRAPHITE_BACKUP_DIR/transaction.status" ]]; then
         [[ -f "$GRAPHITE_BACKUP_DIR/transaction.status" && ! -L "$GRAPHITE_BACKUP_DIR/transaction.status" ]] || die 'Unsafe transaction status.'
