@@ -1,0 +1,7 @@
+# WalexNET Graphite — Bat
+# SPDX-License-Identifier: GPL-3.0-or-later
+--theme="walexnet-graphite"
+--style="numbers,changes,header,grid"
+--paging=auto
+--color=auto
+--tabs=4
