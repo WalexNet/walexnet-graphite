@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Scheme]
+Name=WalexNET Graphite
+ColorForeground=#d8dee9
+ColorBackground=#171b22
+ColorCursor=#45c4b0
+ColorCursorUseDefault=FALSE
+ColorSelection=#284b63
+ColorSelectionUseDefault=FALSE
+ColorPalette=#171b22;#e06c75;#98c379;#e5c07b;#61afef;#c678dd;#56b6c2;#d8dee9;#84919e;#ff7043;#b3db91;#f5d894;#8aacc4;#dba0ed;#45c4b0;#f0f3f8
