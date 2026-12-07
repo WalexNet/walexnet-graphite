@@ -1,0 +1,23 @@
+{
+    "name": "WalexNET Graphite",
+    "version": "1.0",
+    "license": "GPL-3.0-or-later",
+    "interface": {
+        "background": "#171b22",
+        "panel": "#222832",
+        "selection": "#284b63",
+        "border": "#343e49",
+        "foreground": "#d8dee9",
+        "muted": "#84919e",
+        "line_number": "#687583",
+        "indent_guide": "#46525f"
+    },
+    "syntax": {
+        "turquoise": "#45c4b0",
+        "orange": "#ff7043",
+        "blue": "#8aacc4",
+        "yellow": "#e5c07b",
+        "green": "#98c379",
+        "purple": "#c678dd"
+    }
+}
