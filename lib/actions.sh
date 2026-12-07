@@ -5,14 +5,21 @@ actions_verify_vendor() (
     local dir="$GRAPHITE_ROOT/vendor/zsh-transient-prompt" file
     [[ -d "$dir" && ! -L "$dir" && ! -L "$GRAPHITE_ROOT/vendor" ]] || return 1
     for file in LICENSE transient-prompt.zsh-theme SHA256SUMS; do
-        [[ -f "$dir/$file" && ! -L "$dir/$file" ]] || return 1
+        if [[ ! -f "$dir/$file" || -L "$dir/$file" || ! -s "$dir/$file" ]]; then
+            printf 'Missing, empty or unsafe vendor file: %s\n' "$file" >&2
+            return 1
+        fi
     done
     cd -- "$dir" || return 1
     # Accept only the two expected checksum records, not arbitrary paths.
     [[ $(wc -l < SHA256SUMS) -eq 2 ]] || return 1
     LC_ALL=C grep -Eq '^[0-9a-f]{64}  LICENSE$' SHA256SUMS || return 1
     LC_ALL=C grep -Eq '^[0-9a-f]{64}  transient-prompt\.zsh-theme$' SHA256SUMS || return 1
-    sha256sum --check --strict SHA256SUMS
+    sha256sum --check --strict SHA256SUMS || return 1
+    if command -v zsh >/dev/null 2>&1; then
+        zsh -f -n ./transient-prompt.zsh-theme || return 1
+    fi
+    return 0
 )
 
 actions_bat_command() {

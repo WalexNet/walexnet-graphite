@@ -7,6 +7,8 @@ terminal	zsh	zsh	zsh/keybindings.zsh	.config/zsh/keybindings.zsh	644	ready
 terminal	zsh	zsh	zsh/plugins.zsh	.config/zsh/plugins.zsh	644	ready
 terminal	zsh	zsh	zsh/startup.zsh	.config/zsh/startup.zsh	644	ready
 terminal	starship	starship	starship/starship.toml	.config/starship.toml	644	ready
+terminal	starship	starship	starship/starship-graphite-server.toml	.config/starship-graphite-server.toml	644	ready
+terminal	starship	starship	starship/starship-graphite-lightweight.toml	.config/starship-graphite-lightweight.toml	644	ready
 terminal	fastfetch	fastfetch	fastfetch/config.jsonc	.config/fastfetch/config.jsonc	644	ready
 terminal	fastfetch	fastfetch	fastfetch/walexnet-graphite.png	.config/fastfetch/walexnet-graphite.png	644	ready
 terminal	fastfetch	fastfetch	fastfetch/walexnet-graphite.txt	.config/fastfetch/walexnet-graphite.txt	644	ready

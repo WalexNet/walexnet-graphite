@@ -21,7 +21,9 @@ if (( $+commands[fzf] )); then
     if (( $+widgets[fzf-file-widget] )); then bindkey -M viins '^[t' fzf-file-widget; fi
 fi
 if (( $+commands[zoxide] )); then eval "$(zoxide init zsh)"; fi
-TRANSIENT_PROMPT_TRANSIENT_PROMPT='%F{#45c4b0}❯%f '
+if [[ -z ${TRANSIENT_PROMPT_TRANSIENT_PROMPT:-} ]]; then
+    TRANSIENT_PROMPT_TRANSIENT_PROMPT="%F{${GRAPHITE_PROMPT_ACCENT:-#45c4b0}}❯%f "
+fi
 if [[ -r "$GRAPHITE_ZSH_DIR/zsh-transient-prompt/transient-prompt.zsh-theme" ]]; then
     source "$GRAPHITE_ZSH_DIR/zsh-transient-prompt/transient-prompt.zsh-theme"
 fi

@@ -5,7 +5,7 @@
 # Only explicitly supported user configuration paths are accepted.
 backup_path_allowed() {
     case "$1" in
-        .zshrc|.vimrc|.config/starship.toml|\
+        .zshrc|.vimrc|.config/starship.toml|.config/starship-graphite-server.toml|.config/starship-graphite-lightweight.toml|\
         .config/zsh/*|.config/micro/*|.config/fastfetch/*|\
         .config/kitty/*|.vim/colors/*|.config/geany/*|\
         .config/conky/*|.lazarus/*|\

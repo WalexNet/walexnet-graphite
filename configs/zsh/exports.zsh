@@ -10,7 +10,6 @@ else
 fi
 export VISUAL="$EDITOR"
 export PAGER="${PAGER:-less}"
-export STARSHIP_CONFIG="${STARSHIP_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml}"
 
 # Herramientas personales
 typeset -U path

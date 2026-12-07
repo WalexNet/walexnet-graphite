@@ -20,6 +20,9 @@ manifest_plan() {
         for item in "$src" "$dst"; do
             [[ "$item" =~ ^[a-zA-Z0-9._/-]+$ && "$item" != /* && "$item" != */ && "/$item/" != *'/../'* && "/$item/" != *'/./'* && "$item" != *//* ]] || return 1
         done
+        case "$dst" in
+            .config/zsh/local.zsh|.config/zsh/aliases.local.zsh|.config/kitty/local.conf|.config/kitty/sessions/*|.config/micro/buffers/*) printf 'Personal destination: %s\n' "$dst" >&2; return 1 ;;
+        esac
         [[ ! ${seen[$dst]+present} ]] || { printf 'Duplicate destination: %s\n' "$dst" >&2; return 1; }
         seen[$dst]=1
         [[ ",$selected," == *",$mod,"* ]] || continue

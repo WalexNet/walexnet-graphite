@@ -14,6 +14,31 @@ if [[ -n ${KITTY_VENV:-} && -f "$KITTY_VENV/bin/activate" ]]; then
 fi
 [[ ! -r "$GRAPHITE_ZSH_DIR/aliases.local.zsh" ]] || source "$GRAPHITE_ZSH_DIR/aliases.local.zsh"
 [[ ! -r "$GRAPHITE_ZSH_DIR/local.zsh" ]] || source "$GRAPHITE_ZSH_DIR/local.zsh"
+# Choose the machine palette after loading personal overrides.
+# An explicitly supplied STARSHIP_CONFIG always takes precedence.
+graphite_select_prompt() {
+    local variant="${GRAPHITE_VARIANT:-}" config_dir="${XDG_CONFIG_HOME:-$HOME/.config}" distro
+    if [[ -z "$variant" ]]; then
+        distro=$( ( [[ ! -r /etc/os-release ]] || source /etc/os-release; print -r -- "${ID:-linux}" ) )
+        case "$distro" in
+            mx|mxlinux) variant=lightweight ;;
+            debian) variant=server ;;
+            *) variant=workstation ;;
+        esac
+    fi
+    case "$variant" in
+        server) GRAPHITE_PROMPT_ACCENT='#a3aed2' ;;
+        lightweight) GRAPHITE_PROMPT_ACCENT='#8aacc4' ;;
+        *) variant=workstation; GRAPHITE_PROMPT_ACCENT='#45c4b0' ;;
+    esac
+    if [[ -z ${STARSHIP_CONFIG:-} ]]; then
+        local selected="$config_dir/starship-graphite-$variant.toml"
+        [[ "$variant" != workstation ]] || selected="$config_dir/starship.toml"
+        [[ -r "$selected" ]] || selected="$config_dir/starship.toml"
+        export STARSHIP_CONFIG="$selected"
+    fi
+}
+graphite_select_prompt
 if (( $+commands[starship] )); then
     eval "$(starship init zsh)"
 else

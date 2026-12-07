@@ -25,4 +25,8 @@ if manifest_plan terminal; then exit 1; fi
 touch "$T/configs/zsh/zshrc"
 printf 'terminal\tzsh\tzsh\tzsh/zshrc\t.zshrc\t644\tready\n' >> "$T/configs/manifest.tsv"
 if manifest_plan terminal; then exit 1; fi
-printf 'All manifest tests passed.\n'
+# Remove the deliberate duplicate, then check personal destinations.
+sed -i '$d' "$T/configs/manifest.tsv"
+printf 'terminal\tzsh\tzsh\tzsh/zshrc\t.config/zsh/local.zsh\t644\tready\n' >> "$T/configs/manifest.tsv"
+if manifest_plan terminal; then exit 1; fi
+printf 'All manifest tests passed.\n' 
