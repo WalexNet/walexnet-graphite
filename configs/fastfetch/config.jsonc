@@ -14,18 +14,9 @@
     }
   },
   "modules": [
-    "break",
     {
       "type": "custom",
-      "format": "{#38;2;69;196;176}    A C E R{#}"
-    },
-    {
-      "type": "custom",
-      "format": "{#38;2;216;222;233}    G R A P H I T E{#}"
-    },
-    {
-      "type": "custom",
-      "format": "{#38;2;255;112;67}    DEVELOPMENT STATION{#}"
+      "format": "{#38;2;69;196;176}WALEXNET / GRAPHITE{#}"
     },
     "break",
     {
@@ -34,23 +25,24 @@
     },
     {
       "type": "os",
-      "key": "Sistema     "
+      "key": "Sistema       "
     },
     {
       "type": "host",
-      "key": "Equipo      "
+      "key": "Equipo        "
     },
     {
       "type": "kernel",
-      "key": "Kernel      "
+      "key": "Kernel        ",
+      "format": "{sysname} {release}"
     },
     {
       "type": "uptime",
-      "key": "Actividad   "
+      "key": "Actividad     "
     },
     {
       "type": "packages",
-      "key": "Paquetes    "
+      "key": "Paquetes      "
     },
     "break",
     {
@@ -59,28 +51,30 @@
     },
     {
       "type": "cpu",
-      "key": "CPU         "
+      "key": "CPU           "
     },
     {
       "type": "memory",
-      "key": "RAM         "
+      "key": "Memoria       "
     },
     {
       "type": "swap",
-      "key": "Swap        "
+      "key": "Swap          "
     },
     {
       "type": "disk",
-      "key": "Disco       ",
+      "key": "Disco         ",
       "folders": "/"
     },
     {
       "type": "battery",
-      "key": "Batería     "
+      "key": "Batería       "
     },
     {
       "type": "display",
-      "key": "Pantalla    "
+      "compactType": "none",
+      "key": "Display       ",
+      "format": "{name} · {width}x{height} · {inch}\" · {refresh-rate} Hz"
     },
     "break",
     {
@@ -89,27 +83,41 @@
     },
     {
       "type": "de",
-      "key": "Escritorio  "
+      "key": "Escritorio    "
     },
     {
       "type": "wm",
-      "key": "Ventanas    "
+      "key": "Ventanas      "
     },
     {
       "type": "shell",
-      "key": "Shell       "
+      "key": "Shell         "
+    },
+    {
+      "type": "font",
+      "key": "Fuente GUI    "
     },
     {
       "type": "terminal",
-      "key": "Terminal    "
+      "key": "Terminal      "
     },
     {
       "type": "terminalfont",
-      "key": "Fuente      "
+      "key": "Fuente term.  "
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "{#38;2;255;112;67} RED{#}"
     },
     {
       "type": "localip",
-      "key": "Red         "
+      "showPrefixLen": true,
+      "showIpv4": true,
+      "showIpv6": false,
+      "compact": false,
+      "key": "Local IP      ",
+      "format": "{ifname} · {ipv4}"
     },
     "break",
     {
@@ -118,28 +126,28 @@
     },
     {
       "type": "command",
-      "key": "Python      ",
-      "text": "python3 --version | cut -d ' ' -f 2"
+      "key": "Python        ",
+      "text": "if command -v python3 >/dev/null 2>&1; then python3 --version | cut -d ' ' -f 2; else printf \"—\"; fi"
     },
     {
       "type": "command",
-      "key": "GCC         ",
-      "text": "gcc -dumpfullversion"
+      "key": "GCC           ",
+      "text": "if command -v gcc >/dev/null 2>&1; then gcc -dumpfullversion; else printf \"—\"; fi"
     },
     {
       "type": "command",
-      "key": "Free Pascal ",
-      "text": "fpc -iV"
+      "key": "Free Pascal   ",
+      "text": "if command -v fpc >/dev/null 2>&1; then fpc -iV; else printf \"—\"; fi"
     },
     {
       "type": "command",
-      "key": "Git         ",
-      "text": "git --version | cut -d ' ' -f 3"
+      "key": "Git           ",
+      "text": "if command -v git >/dev/null 2>&1; then git --version | cut -d ' ' -f 3; else printf \"—\"; fi"
     },
     {
       "type": "command",
-      "key": "IDE         ",
-      "text": "printf 'Lazarus / Geany'"
+      "key": "IDE           ",
+      "text": "found=0; for ide in lazarus geany; do if command -v \"$ide\" >/dev/null 2>&1; then if [ \"$found\" -eq 1 ]; then printf \", \"; fi; printf \"%s\" \"$ide\"; found=1; fi; done; if [ \"$found\" -eq 0 ]; then printf \"—\"; fi"
     },
     "break",
     {
