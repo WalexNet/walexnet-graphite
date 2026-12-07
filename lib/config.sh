@@ -15,7 +15,12 @@ config_install_file() {
     [[ "$mode" == 644 || "$mode" == 600 ]] || {
         log_error "Unsupported file mode: $mode"; return 1;
     }
-    src="$GRAPHITE_ROOT/configs/$source_rel"
+    case "$source_rel" in
+        vendor/zsh-transient-prompt/LICENSE|vendor/zsh-transient-prompt/transient-prompt.zsh-theme)
+            [[ "$rel" == ".config/zsh/zsh-transient-prompt/${source_rel##*/}" ]] || return 1
+            src="$GRAPHITE_ROOT/$source_rel" ;;
+        *) src="$GRAPHITE_ROOT/configs/$source_rel" ;;
+    esac
     dst="$HOME/$rel"
     [[ -f "$src" && ! -L "$src" ]] || { log_error "Missing or unsafe source: $src"; return 1; }
     parent="$(dirname -- "$src")"
