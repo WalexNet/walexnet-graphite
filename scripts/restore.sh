@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+source "$ROOT/lib/common.sh"
+source "$ROOT/lib/backup.sh"
+require_non_root
+GRAPHITE_DRY_RUN=1
+if [[ $# == 0 || "${1:-}" == --help ]]; then
+    printf '%s\n' 'Usage: restore.sh --list | --snapshot ID [--path RELATIVE] [--dry-run|--apply]'
+    exit 0
+fi
+if [[ $# == 1 && "$1" == --list ]]; then backup_list; exit; fi
+id='' path='' mode=''
+while (( $# )); do
+    case "$1" in
+        --snapshot) (( $# >= 2 )) || die 'Missing snapshot ID'; id="$2"; shift ;;
+        --path) (( $# >= 2 )) || die 'Missing path'; path="$2"; shift ;;
+        --dry-run|--apply) [[ -z "$mode" ]] || die 'Choose one mode'; mode="$1" ;;
+        *) die "Unknown option: $1" ;;
+    esac
+    shift
+done
+[[ -n "$id" ]] || die 'Snapshot ID required.'
+backup_open "$id" || die 'Invalid or missing snapshot.'
+backup_restore "$path" || die 'Restore plan failed.'
+if [[ "$mode" == --apply ]]; then
+    log_warning 'Restoring may overwrite or remove current files, including changes made after the snapshot.'
+    confirm 'Apply this restore plan?' || die 'Cancelled.'
+    GRAPHITE_DRY_RUN=0
+    backup_restore "$path" || die 'Restore failed; some entries may already have been restored.'
+    log_success 'Restore completed.'
+else
+    log_info 'Dry-run: no files changed.'
+fi
