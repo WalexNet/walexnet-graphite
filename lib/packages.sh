@@ -1,0 +1,209 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# WalexNET Graphite
+# Copyright (C) 2026 WalexNET
+#
+# Package management abstraction layer
+
+packages_init() {
+    case "${GRAPHITE_PACKAGE_MANAGER:-unknown}" in
+        apt)
+            require_command apt-get
+            require_command apt-cache
+            require_command dpkg-query
+
+            source "$GRAPHITE_ROOT/distros/debian.sh"
+
+            GRAPHITE_PACKAGE_BACKEND="debian"
+            ;;
+
+        pacman)
+            require_command pacman
+
+            source "$GRAPHITE_ROOT/distros/arch.sh"
+
+            GRAPHITE_PACKAGE_BACKEND="arch"
+            ;;
+
+        *)
+            die "Unsupported package manager."
+            ;;
+    esac
+}
+
+package_resolve() {
+    local logical_name="$1"
+
+    case "$logical_name" in
+        python)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian) printf '%s\n' "python3" ;;
+                arch)   printf '%s\n' "python" ;;
+            esac
+            ;;
+
+        python-pip)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian) printf '%s\n' "python3-pip" ;;
+                arch)   printf '%s\n' "python-pip" ;;
+            esac
+            ;;
+
+        build-tools)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian) printf '%s\n' "build-essential" ;;
+                arch)   printf '%s\n' "base-devel" ;;
+            esac
+            ;;
+
+        dns-tools)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian) printf '%s\n' "dnsutils" ;;
+                arch)   printf '%s\n' "bind" ;;
+            esac
+            ;;
+
+        ssh-client)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian) printf '%s\n' "openssh-client" ;;
+                arch)   printf '%s\n' "openssh" ;;
+            esac
+            ;;
+
+        iproute)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian) printf '%s\n' "iproute2" ;;
+                arch)   printf '%s\n' "iproute2" ;;
+            esac
+            ;;
+
+        *)
+            printf '%s\n' "$logical_name"
+            ;;
+    esac
+}
+
+package_installed() {
+    "${GRAPHITE_PACKAGE_BACKEND}_package_installed" "$1"
+}
+
+package_available() {
+    "${GRAPHITE_PACKAGE_BACKEND}_package_available" "$1"
+}
+
+package_version() {
+    "${GRAPHITE_PACKAGE_BACKEND}_package_version" "$1"
+}
+
+package_report() {
+    local logical_name
+    local package
+    local version
+    local status
+
+    printf '%-24s %-26s %-16s %s\n' \
+        "COMPONENT" "PACKAGE" "STATUS" "VERSION"
+
+    printf '%s\n' \
+        '--------------------------------------------------------------------------'
+
+    for logical_name in "$@"; do
+
+        package="$(package_resolve "$logical_name")"
+
+        version="-"
+
+        if package_installed "$package"; then
+
+            status="installed"
+            version="$(package_version "$package")"
+
+        elif package_available "$package"; then
+
+            status="available"
+
+        else
+
+            status="unavailable"
+
+        fi
+
+        printf '%-24s %-26s %-16s %s\n' \
+            "$logical_name" \
+            "$package" \
+            "$status" \
+            "$version"
+
+    done
+}
+
+packages_install() {
+    local logical_name
+    local package
+
+    local -a missing=()
+    local -a unavailable=()
+
+    for logical_name in "$@"; do
+
+        package="$(package_resolve "$logical_name")"
+
+        if package_installed "$package"; then
+
+            log_success "Already installed: $package"
+
+        elif package_available "$package"; then
+
+            missing+=("$package")
+
+        else
+
+            unavailable+=("$package")
+
+        fi
+
+    done
+
+    if (( ${#unavailable[@]} > 0 )); then
+
+        log_error "Unavailable packages: ${unavailable[*]}"
+        return 1
+
+    fi
+
+    if (( ${#missing[@]} == 0 )); then
+
+        log_success "All requested packages are installed."
+        return 0
+
+    fi
+
+    log_info "Packages to install: ${missing[*]}"
+
+    if [[ "$GRAPHITE_DRY_RUN" == "1" ]]; then
+
+        "${GRAPHITE_PACKAGE_BACKEND}_package_simulate" \
+            "${missing[@]}"
+
+        return $?
+
+    fi
+
+    if [[ "$GRAPHITE_DRY_RUN" != "0" ]]; then
+
+        log_error "Invalid dry-run configuration."
+        return 1
+
+    fi
+
+    if [[ "$GRAPHITE_PACKAGE_BACKEND" == "arch" ]]; then
+        log_warning "A full system upgrade may be performed."
+    fi
+
+    confirm "Continue with package installation?" ||
+        return 1
+
+    "${GRAPHITE_PACKAGE_BACKEND}_package_install" \
+        "${missing[@]}"
+}
