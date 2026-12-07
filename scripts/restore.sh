@@ -24,6 +24,7 @@ while (( $# )); do
 done
 [[ -n "$id" ]] || die 'Snapshot ID required.'
 backup_open "$id" || die 'Invalid or missing snapshot.'
+[[ ! -e "$GRAPHITE_BACKUP_DIR/adoption.kind" && ! -L "$GRAPHITE_BACKUP_DIR/adoption.kind" ]] || die 'Adoption journal is not a restore snapshot.'
 if [[ -e "$GRAPHITE_BACKUP_DIR/bat-journal/ready" ]]; then
     [[ -z "$path" ]] || die 'Snapshots containing a Bat cache require full restore.'
     cache_restore || die 'Cache restore plan failed.'
@@ -35,6 +36,7 @@ if [[ "$mode" == --apply ]]; then
     backup_lock || die 'Cannot acquire restore lock.'
     transaction_check_pending || die 'Resolve unfinished transactions before restoring another snapshot.'
     backup_open "$id" || die 'Snapshot changed or is unavailable.'
+    [[ ! -e "$GRAPHITE_BACKUP_DIR/adoption.kind" && ! -L "$GRAPHITE_BACKUP_DIR/adoption.kind" ]] || die 'Adoption journal is not a restore snapshot.'
     if [[ -e "$GRAPHITE_BACKUP_DIR/transaction.status" || -L "$GRAPHITE_BACKUP_DIR/transaction.status" ]]; then
         [[ -f "$GRAPHITE_BACKUP_DIR/transaction.status" && ! -L "$GRAPHITE_BACKUP_DIR/transaction.status" ]] || die 'Unsafe transaction status.'
         case "$(cat -- "$GRAPHITE_BACKUP_DIR/transaction.status")" in
