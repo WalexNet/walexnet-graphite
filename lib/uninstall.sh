@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Read-only uninstall planning. No writes to HOME or snapshots.
 uninstall_plan() (
-    local selected="$1" index mod component dst kind original hash mode first last action actual src parent
+    local selected="$1" bat_enabled="${2:-0}" index mod component dst kind original hash mode first last action actual src parent
     local -A allowed=()
+    local bat_blocked=0 rows='' line
     local m c cmds s d permissions state extra
     while IFS=$'\t' read -r m c cmds s d permissions state extra; do
         [[ "$state" == ready ]] || continue
@@ -34,32 +35,42 @@ uninstall_plan() (
                         action=restore
                     else action=keep-invalid-original; fi
                 fi
-                if [[ "$component" == bat && ( "$action" == restore || "$action" == remove ) ]]; then action=defer-bat-cache; fi
+                if [[ "$component" == bat && ( "$action" == restore || "$action" == remove ) && "$bat_enabled" != 1 ]]; then action=defer-bat-cache; fi
             fi
         fi
-        printf '%s\t%s\t%s\t%s\t%s\n' "$mod" "$component" "$action" "$dst" "$first"
+        if [[ "$component" == bat && "$action" != restore && "$action" != remove ]]; then bat_blocked=1; fi
+        line=$(printf '%s\t%s\t%s\t%s\t%s' "$mod" "$component" "$action" "$dst" "$first")
+        rows+="$line"$'\n'
     done <<< "$index"
+    [[ -n "$rows" ]] || return 0
+    if (( bat_blocked )); then
+        awk -F '\t' 'BEGIN {OFS=FS} $2=="bat" && ($3=="restore" || $3=="remove") {$3="defer-bat-cache"} NF {print}' <<< "$rows"
+    else printf '%s' "$rows"; fi
 )
 
 # Sandbox-only execution; no public apply until recovery/cache integration is validated.
 uninstall_run() (
     local selected="$1" plan index mod component action dst first kind original hash mode last row
-    local snapshot state=preparing journals n id seq=0 tmp
+    local snapshot state=preparing journals n id seq=0 tmp bat_enabled="${2:-0}" bat_changed=0
     local -a paths=() actions=() originals=() hashes=() modes=() modules=() components=()
     require_non_root
     [[ -n ${GRAPHITE_SANDBOX:-} && "$GRAPHITE_SANDBOX" == /tmp/* && -d "$GRAPHITE_SANDBOX" && ! -L "$GRAPHITE_SANDBOX" &&
        "$HOME" == "$GRAPHITE_SANDBOX/home" && ${XDG_STATE_HOME:-} == "$GRAPHITE_SANDBOX/state" ]] || { log_error 'Sandbox required.'; return 1; }
     backup_lock || return 1
     transaction_check_pending || return 1
-    plan=$(uninstall_plan "$selected") || return 1
+    plan=$(uninstall_plan "$selected" "$bat_enabled") || return 1
     index=$(registry_index) || return 1
     while IFS=$'\t' read -r mod component action dst first; do
         case "$action" in restore|remove) ;; *) continue;; esac
         row=$(awk -F '\t' -v p="$dst" '$3==p' <<< "$index") || return 1
         IFS=$'\t' read -r mod component dst kind original hash mode first last <<< "$row"
+        if [[ "$component" == bat ]]; then bat_changed=1; fi
         paths+=("$dst"); actions+=("$action"); originals+=("$first"); hashes+=("$hash"); modes+=("$mode"); modules+=("$mod"); components+=("$component")
     done <<< "$plan"
     (( ${#paths[@]} )) || { log_info 'No eligible files to uninstall.'; return 0; }
+    if (( bat_changed )); then
+        uninstall_bat_preflight || return 1
+    fi
     journals=$(registry_journals) || return 1
     if [[ -n "$journals" ]]; then while IFS=$'\t' read -r n id; do seq=$n; done <<< "$journals"; fi
     (( seq < 999999999 )) || return 1
@@ -76,7 +87,7 @@ uninstall_run() (
             preparing) transaction_status aborted || : ;;
             deploying)
                 log_error "Uninstall failed; restoring ${snapshot##*/}"
-                if backup_restore; then transaction_status rolled-back || exit 1
+                if cache_restore && backup_restore; then transaction_status rolled-back || exit 1
                 else transaction_status rollback-failed || :; fi ;;
         esac
         exit "$rc"
@@ -108,6 +119,7 @@ uninstall_run() (
         fi
         log_success "Uninstalled: $dst"
     done
+    if (( bat_changed )); then uninstall_bat_rebuild || return 1; fi
     transaction_status completed || return 1
     state=completed
     log_success "Sandbox uninstall completed: ${snapshot##*/}"
@@ -119,4 +131,32 @@ uninstall_check_current() {
     [[ -f "$HOME/$dst" && ! -L "$HOME/$dst" && -O "$HOME/$dst" && $(stat -c %a -- "$HOME/$dst") == "$mode" ]] || return 1
     actual=$(sha256sum < "$HOME/$dst") || return 1
     [[ ${actual%% *} == "$hash" ]]
+}
+
+# Rebuild from remaining personal themes/syntaxes, not a stale historical cache.
+uninstall_bat_preflight() {
+    [[ ${XDG_CONFIG_HOME:-$HOME/.config} == "$HOME/.config" ]] || return 1
+    backup_safe_directory_path "$HOME/.config/bat" || return 1
+    cache_target >/dev/null || return 1
+    command -v bat >/dev/null 2>&1 || command -v batcat >/dev/null 2>&1
+}
+
+uninstall_bat_rebuild() {
+    local cmd stage published file
+    uninstall_bat_preflight || return 1
+    if command -v bat >/dev/null 2>&1; then cmd=bat; else cmd=batcat; fi
+    stage=$(mktemp -d -- "$GRAPHITE_BACKUP_DIR/bat-uninstall-XXXXXX") || return 1
+    env -u BAT_THEME BAT_CACHE_PATH="$stage" BAT_CONFIG_DIR="$HOME/.config/bat" \
+        BAT_CONFIG_PATH=/dev/null "$cmd" cache --build || return 1
+    env -u BAT_THEME BAT_CACHE_PATH="$stage" BAT_CONFIG_DIR="$HOME/.config/bat" \
+        BAT_CONFIG_PATH=/dev/null "$cmd" --list-themes >/dev/null || return 1
+    cache_prepare_publish "$stage" || return 1
+    published=$(cache_target) || return 1
+    for file in "$stage"/*; do
+        [[ -f "$published/${file##*/}" && ! -L "$published/${file##*/}" ]] &&
+            cmp -s -- "$file" "$published/${file##*/}" || return 1
+    done
+    env -u BAT_THEME BAT_CACHE_PATH="$published" BAT_CONFIG_DIR="$HOME/.config/bat" \
+        BAT_CONFIG_PATH=/dev/null "$cmd" --list-themes >/dev/null || return 1
+    log_success 'Bat cache rebuilt from remaining configurations.'
 }
