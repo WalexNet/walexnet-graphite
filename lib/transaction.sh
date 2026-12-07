@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Shared transaction engine; cache journal is also used during recovery.
 source "$(dirname -- "${BASH_SOURCE[0]}")/cache.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/registry.sh"
 transaction_plan() {
     local selected="$1" plan state mod component src dst
     local -A seen=()
@@ -200,6 +201,7 @@ transaction_run() (
         env -u BAT_THEME BAT_CACHE_PATH="$published" BAT_CONFIG_DIR="$HOME/.config/bat" \
             BAT_CONFIG_PATH="$HOME/.config/bat/config" "$cmd" --list-themes | grep -Fx walexnet-graphite >/dev/null || return 1
     fi
+    registry_record "$changed" || return 1
     transaction_status completed || return 1
     state=completed
     log_success "${execution_mode^} transaction completed: ${snapshot##*/}"
