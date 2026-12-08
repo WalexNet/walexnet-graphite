@@ -23,6 +23,7 @@ Originally developed for a lightweight Linux workstation, the project has evolve
 - Transactional uninstallation.
 - Adoption of existing Graphite installations.
 - Automated compatibility and integration tests.
+- Manifest-based configuration export.
 
 ## Applications
 
@@ -218,6 +219,7 @@ walexnet-graphite/
 - [Development](docs/DEVELOPMENT.md)
 - [Third-party components](docs/THIRD_PARTY.md)
 - [Changelog](docs/CHANGELOG.md)
+- [Configuration export](docs/CONFIG_EXPORT.md)
 
 ## Development status
 
