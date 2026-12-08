@@ -32,6 +32,18 @@ packages_init() {
     esac
 }
 
+# Prefer an installed alternative before choosing an available package.
+package_prefer() {
+    local candidate fallback="$1"
+    for candidate in "$@"; do
+        if package_installed "$candidate"; then printf '%s\n' "$candidate"; return 0; fi
+    done
+    for candidate in "$@"; do
+        if package_available "$candidate"; then printf '%s\n' "$candidate"; return 0; fi
+    done
+    printf '%s\n' "$fallback"
+}
+
 package_resolve() {
     local logical_name="$1"
 
@@ -59,8 +71,28 @@ package_resolve() {
 
         dns-tools)
             case "$GRAPHITE_PACKAGE_BACKEND" in
-                debian) printf '%s\n' "dnsutils" ;;
+                debian) package_prefer bind9-dnsutils dnsutils ;;
                 arch)   printf '%s\n' "bind" ;;
+            esac
+            ;;
+
+        conky)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian) package_prefer conky-all conky-std ;;
+                arch) printf '%s\n' conky ;;
+            esac
+            ;;
+
+        zram-generator)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian)
+                    if package_installed zram-tools; then
+                        printf '%s\n' zram-tools
+                    else
+                        printf '%s\n' systemd-zram-generator
+                    fi
+                    ;;
+                arch) printf '%s\n' zram-generator ;;
             esac
             ;;
 

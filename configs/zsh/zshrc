@@ -20,6 +20,9 @@ graphite_select_prompt() {
     local variant="${GRAPHITE_VARIANT:-}" config_dir="${XDG_CONFIG_HOME:-$HOME/.config}" distro
     if [[ -z "$variant" ]]; then
         distro=$( ( [[ ! -r /etc/os-release ]] || source /etc/os-release; print -r -- "${ID:-linux}" ) )
+        if [[ "$distro" == debian && -r /etc/mx-version ]] && command grep -qE '^MX-[0-9]+' /etc/mx-version; then
+            distro=mx
+        fi
         case "$distro" in
             mx|mxlinux) variant=lightweight ;;
             debian) variant=server ;;

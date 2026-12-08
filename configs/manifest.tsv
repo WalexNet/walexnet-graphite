@@ -23,6 +23,6 @@ desktop	kitty	kitty	kitty/kitty.conf	.config/kitty/kitty.conf	644	ready
 desktop	kitty	kitty	kitty/walexnet-graphite.conf	.config/kitty/walexnet-graphite.conf	644	ready
 desktop	xfce-terminal	xfce4-terminal	xfce-terminal/walexnet-graphite.theme	.local/share/xfce4/terminal/colorschemes/walexnet-graphite.theme	644	ready
 desktop	geany	geany	geany/walexnet-graphite.conf	.config/geany/colorschemes/walexnet-graphite.conf	644	ready
-desktop	lazarus	lazarus	lazarus/WalexNETGraphite.xml	.lazarus/userschemes/WalexNETGraphite.xml	644	ready
+desktop	lazarus	lazarus|lazarus-ide|startlazarus	lazarus/WalexNETGraphite.xml	.lazarus/userschemes/WalexNETGraphite.xml	644	ready
 desktop	conky-classic	conky	conky/walexnet-graphite-classic.conf	.config/conky/walexnet-graphite-classic.conf	644	manual
 desktop	conky-minimal	conky	conky/walexnet-graphite-minimal.conf	.config/conky/walexnet-graphite-minimal.conf	644	experimental

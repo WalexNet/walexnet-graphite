@@ -6,6 +6,19 @@
 #
 # System detection library
 
+detect_mx_identity() {
+    local release
+    [[ "$GRAPHITE_OS_ID" == debian || "$GRAPHITE_OS_ID" == mx || "$GRAPHITE_OS_ID" == mxlinux ]] || return 0
+    [[ -r "$1" ]] || return 0
+    IFS= read -r release < "$1" || [[ -n "$release" ]] || return 0
+    if [[ "$release" =~ ^MX-([0-9]+([.][0-9]+)*)(_|[[:space:]]|$) ]]; then
+        GRAPHITE_OS_ID=mx
+        GRAPHITE_OS_VERSION=${BASH_REMATCH[1]}
+        GRAPHITE_OS_NAME="MX Linux $GRAPHITE_OS_VERSION"
+    fi
+    return 0
+}
+
 detect_os() {
     [[ -r /etc/os-release ]] ||
         die "Cannot detect Linux distribution."
@@ -21,6 +34,7 @@ detect_os() {
     GRAPHITE_OS_ID="${ID:-unknown}"
     GRAPHITE_OS_NAME="${PRETTY_NAME:-${NAME:-Linux}}"
     GRAPHITE_OS_VERSION="${VERSION_ID:-unknown}"
+    detect_mx_identity /etc/mx-version
     GRAPHITE_OS_FAMILY="unknown"
 
     case "$GRAPHITE_OS_ID" in
