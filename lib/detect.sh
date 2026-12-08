@@ -186,27 +186,6 @@ detect_storage() {
     fi
 }
 
-detect_swap() {
-    GRAPHITE_SWAP_MIB="$(
-        awk '/^SwapTotal:/ {
-            printf "%d", $2 / 1024
-        }' /proc/meminfo
-    )"
-
-    GRAPHITE_ZRAM="inactive"
-
-    if awk 'NR > 1 && $1 ~ /^\/dev\/zram/ {
-        found = 1
-    }
-    END {
-        exit !found
-    }' /proc/swaps; then
-        GRAPHITE_ZRAM="active"
-    fi
-
-    return 0
-}
-
 recommend_profile() {
     if [[ "$GRAPHITE_GRAPHICAL_SESSION" != "yes" ]]; then
         GRAPHITE_PROFILE="server"
@@ -228,7 +207,6 @@ detect_system() {
     detect_dms
     detect_init
     detect_storage
-    detect_swap
     recommend_profile
 }
 
@@ -251,9 +229,7 @@ show_system_info() {
         "Hostname:" "$GRAPHITE_HOSTNAME" \
         "Processor:" "$GRAPHITE_CPU" \
         "CPU threads:" "$GRAPHITE_CPU_THREADS" \
-        "Usable RAM:" "$GRAPHITE_RAM_GIB GiB" \
-        "Swap:" "$GRAPHITE_SWAP_MIB MiB" \
-        "ZRAM:" "$GRAPHITE_ZRAM"
+        "Usable RAM:" "$GRAPHITE_RAM_GIB GiB"
 
     section "Desktop environment"
 

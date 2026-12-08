@@ -60,17 +60,4 @@ profile_show() {
         "Description:" "$PROFILE_DESCRIPTION" \
         "Modules:" "${PROFILE_MODULES[*]}" \
         "Graphical terminal:" "$PROFILE_TERMINAL"
-
-    section "Optional system settings"
-
-    printf '%-24s %s\n' \
-        "ZRAM enabled:" "$PROFILE_ZRAM_ENABLED" \
-        "ZRAM RAM percentage:" "$PROFILE_ZRAM_PERCENT%" \
-        "ZRAM maximum:" "$PROFILE_ZRAM_MAX_MIB MiB" \
-        "ZRAM compression:" "$PROFILE_ZRAM_ALGORITHM" \
-        "Journal persistent:" "$PROFILE_JOURNAL_SYSTEM_MAX" \
-        "Journal volatile:" "$PROFILE_JOURNAL_RUNTIME_MAX" \
-        "Journal retention:" "$PROFILE_JOURNAL_RETENTION"
-
-    log_info "System settings require explicit activation."
 }

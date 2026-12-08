@@ -1,0 +1,78 @@
+# WalexNET Graphite — Compatibility
+
+## Supported distribution families
+
+WalexNET Graphite provides package management backends for Debian-based and Arch-based Linux distributions.
+
+| Distribution | Package backend | Validation status |
+|---|---|---|
+| Manjaro | Pacman | Development environment; final validation pending |
+| Debian | APT | Final validation pending |
+| MX Linux | APT | Compatibility adaptations implemented; final validation pending |
+| Arch Linux | Pacman | Supported backend; validation pending |
+| Ubuntu | APT | Supported backend; validation pending |
+| Linux Mint | APT | Supported backend; validation pending |
+| EndeavourOS | Pacman | Supported backend; validation pending |
+| CachyOS | Pacman | Supported backend; validation pending |
+
+Distribution detection does not guarantee that all required or optional packages are available in the configured repositories.
+
+## Installation profiles
+
+Graphite provides three installation profiles:
+
+- **Lightweight:** graphical environments on computers with limited resources.
+- **Workstation:** graphical environments intended for general development and administration.
+- **Server:** headless environments and remote terminal sessions.
+
+Automatic profile recommendation considers the current graphical session and available RAM. Users can explicitly select a different profile.
+
+## Reference environments
+
+The project uses the following environments for development and compatibility testing:
+
+- Manjaro Linux with Hyprland and KDE Plasma.
+- Debian Server without a graphical desktop.
+- MX Linux with XFCE on older hardware.
+
+These environments are test references, not installation requirements.
+
+## Terminal compatibility
+
+Kitty requires compatible graphics hardware and drivers. XFCE Terminal provides an alternative for systems where Kitty is unavailable or unsuitable.
+
+Headless installations do not require a graphical terminal emulator.
+
+Graphite adapts its terminal configuration to the applications available on the target system.
+
+## Fonts
+
+Some terminal symbols and prompt decorations require a compatible Nerd Font.
+
+Font files are not distributed as part of WalexNET Graphite.
+
+## Desktop independence
+
+WalexNET Graphite does not configure or optimize desktop environments, display managers, window managers or compositors.
+
+DMS, Hyprland, KDE Plasma and XFCE configurations remain outside the project's scope.
+
+Application-specific themes and configuration files may be deployed independently of the desktop environment.
+
+## System independence
+
+Graphite does not modify:
+
+- Kernel parameters.
+- Swap or ZRAM.
+- System services.
+- Boot configuration.
+- System journal settings.
+- Network or firewall configuration.
+- Storage configuration.
+
+## Compatibility validation
+
+A distribution should only be considered validated after successful dependency planning, configuration preflight, installation, functional verification, uninstallation and restoration tests.
+
+Compatibility results must identify the tested distribution and version.

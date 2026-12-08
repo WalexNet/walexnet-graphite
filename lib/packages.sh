@@ -83,19 +83,6 @@ package_resolve() {
             esac
             ;;
 
-        zram-generator)
-            case "$GRAPHITE_PACKAGE_BACKEND" in
-                debian)
-                    if package_installed zram-tools; then
-                        printf '%s\n' zram-tools
-                    else
-                        printf '%s\n' systemd-zram-generator
-                    fi
-                    ;;
-                arch) printf '%s\n' zram-generator ;;
-            esac
-            ;;
-
         ssh-client)
             case "$GRAPHITE_PACKAGE_BACKEND" in
                 debian) printf '%s\n' "openssh-client" ;;

@@ -34,7 +34,7 @@ show_help() {
     cat <<EOF
 $GRAPHITE_NAME $GRAPHITE_VERSION
 
-Modular Linux configuration and optimization toolkit.
+Modular Linux terminal and development environment configuration toolkit.
 
 Usage:
     ./install.sh [OPTIONS]
@@ -258,13 +258,6 @@ audit_packages() {
     section "Desktop packages"
 
     package_report kitty xfce4-terminal conky
-
-    section "System packages"
-
-    package_report \
-        zram-generator \
-        smartmontools \
-        nvme-cli
 
     printf '\n'
     log_success "Package audit completed."

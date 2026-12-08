@@ -11,7 +11,6 @@ GRAPHITE_AVAILABLE_MODULES=(
     development
     networking
     desktop
-    system
 )
 
 GRAPHITE_REQUIRED_PACKAGES=()
@@ -49,9 +48,6 @@ module_description() {
             ;;
         desktop)
             printf '%s\n' "Optional graphical applications"
-            ;;
-        system)
-            printf '%s\n' "Optional system optimization"
             ;;
     esac
 }
