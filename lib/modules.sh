@@ -167,6 +167,7 @@ modules_show_plan() {
     local package
 
     local installed=0
+    local external=0
     local missing=0
     local required_unavailable=0
     local optional_unavailable=0
@@ -210,6 +211,9 @@ modules_show_plan() {
         if package_installed "$package"; then
             installed=$((installed + 1))
 
+        elif package_external "$logical_name"; then
+            external=$((external + 1))
+
         elif package_available "$package"; then
             missing=$((missing + 1))
 
@@ -223,6 +227,7 @@ modules_show_plan() {
 
     printf '%-30s %s\n' \
         "Already installed:" "$installed" \
+        "External executables:" "$external" \
         "Available for installation:" "$missing" \
         "Unavailable required packages:" "$required_unavailable" \
         "Unavailable optional packages:" "$optional_unavailable"

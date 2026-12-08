@@ -11,7 +11,14 @@ Primera consolidación: configuraciones separadas, temas Lazarus/Geany, soporte 
 - Export path validation and symbolic link rejection.
 - Automated configuration export test suite.
 - Configuration export documentation.
+- Detection of externally installed Starship and Fastfetch executables.
+- External executable paths and counters in dependency reports.
+- Automated external package compatibility tests.
 
 ## Changed
 - Replaced recursive configuration discovery with explicit manifest-based
   export selection.
+
+## Fixed
+- Prevented redundant package installation requests for supported
+  standalone executables already available in PATH.

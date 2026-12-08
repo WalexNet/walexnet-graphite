@@ -76,3 +76,22 @@ Graphite does not modify:
 A distribution should only be considered validated after successful dependency planning, configuration preflight, installation, functional verification, uninstallation and restoration tests.
 
 Compatibility results must identify the tested distribution and version.
+
+## Externally installed executables
+
+Graphite recognizes Starship and Fastfetch installations that
+are not managed by the distribution package manager.
+
+Supported standalone executables are reported as `external`
+when found in PATH and are excluded from dependency
+installation requests.
+
+Packages installed through APT or Pacman retain precedence
+in dependency reporting.
+
+This detection is intentionally restricted to Starship and
+Fastfetch. Arbitrary executables are not considered equivalent
+to distribution packages.
+
+External executable versions, provenance and integrity are
+not independently validated by this mechanism.

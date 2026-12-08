@@ -115,6 +115,17 @@ package_version() {
     "${GRAPHITE_PACKAGE_BACKEND}_package_version" "$1"
 }
 
+# Only explicitly supported standalone tools qualify as external.
+# Do not infer package equivalence for libraries, toolchains or services.
+package_external() {
+    local executable
+    case "$1" in
+        starship|fastfetch) executable=$(type -P "$1") || return 1 ;;
+        *) return 1 ;;
+    esac
+    [[ -f "$executable" && -x "$executable" ]]
+}
+
 package_report() {
     local logical_name
     local package
@@ -122,7 +133,7 @@ package_report() {
     local status
 
     printf '%-24s %-26s %-16s %s\n' \
-        "COMPONENT" "PACKAGE" "STATUS" "VERSION"
+        "COMPONENT" "PACKAGE" "STATUS" "VERSION / PATH"
 
     printf '%s\n' \
         '--------------------------------------------------------------------------'
@@ -137,6 +148,11 @@ package_report() {
 
             status="installed"
             version="$(package_version "$package")"
+
+        elif package_external "$logical_name"; then
+
+            status="external"
+            version="$(type -P "$logical_name")"
 
         elif package_available "$package"; then
 
@@ -171,6 +187,10 @@ packages_install() {
         if package_installed "$package"; then
 
             log_success "Already installed: $package"
+
+        elif package_external "$logical_name"; then
+
+            log_info "External executable retained: $logical_name"
 
         elif package_available "$package"; then
 
@@ -250,6 +270,7 @@ packages_selected_missing() {
             [[ ! ${seen[$package]+x} ]] || continue
             seen[$package]=1
             if package_installed "$package"; then continue; fi
+            if package_external "$logical"; then continue; fi
             if ! package_available "$package"; then
                 log_warning "Skipping unavailable optional package: $package"
                 continue
