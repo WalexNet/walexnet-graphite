@@ -1,5 +1,7 @@
 # WalexNET Graphite — Installation
 
+**English** | [Español](es/INSTALLATION.md) · [README](../README.md)
+
 ## Requirements
 
 - A Debian-based or Arch-based Linux distribution.
@@ -10,15 +12,15 @@
 
 A compatible Nerd Font is recommended for correct rendering of terminal symbols and prompt decorations.
 
+Run the following commands from the root of the Graphite repository. Do not run the installer as root or prefix it with `sudo`.
+
 ## System detection
 
 ```bash
 ./install.sh --detect
 ```
 
-Graphite detects the distribution, package manager, hardware resources and graphical environment.
-
-Detection is read-only and does not modify the operating system.
+Graphite detects the distribution, package manager, hardware resources and graphical environment. Detection is read-only and does not modify the operating system.
 
 ## Installation profiles
 
@@ -38,7 +40,7 @@ Available profiles:
 ./install.sh --list-modules
 ```
 
-Modules can be selected independently or combined with a profile.
+Modules can be selected independently or combined with a profile. The following walkthrough uses `workstation` as an example.
 
 ## Step 1 — Preview required packages
 
@@ -52,6 +54,8 @@ To include optional dependencies:
 ./install.sh --profile workstation --package-plan --with-optional
 ```
 
+Review package availability before proceeding. See [Package Installation](PACKAGE_INSTALLATION.md).
+
 ## Step 2 — Install dependencies
 
 ```bash
@@ -64,9 +68,9 @@ Optional dependencies require explicit selection:
 ./install.sh --profile workstation --install-packages --with-optional
 ```
 
-Graphite requests confirmation before package installation.
+Choose the appropriate variant; running both is not necessary. Graphite requests confirmation before package installation.
 
-On Arch-based distributions, Pacman may perform a full system upgrade. Package manager changes are not covered by Graphite configuration snapshots or rollback.
+On Arch-based distributions, Pacman may perform a full system upgrade. Package manager changes are not covered by Graphite configuration snapshots or rollback. Package maintainer scripts may also modify system files or services.
 
 ## Step 3 — Preview configuration deployment
 
@@ -74,9 +78,7 @@ On Arch-based distributions, Pacman may perform a full system upgrade. Package m
 ./install.sh --profile workstation --dry-run
 ```
 
-The installer evaluates the selected modules, available applications, configuration manifest and deployment preflight checks.
-
-No configuration files or packages are modified.
+The installer evaluates the selected modules, available applications, configuration manifest and deployment preflight checks. No configuration files or packages are modified. Planning is the default execution mode.
 
 ## Step 4 — Test isolated deployment
 
@@ -84,7 +86,7 @@ No configuration files or packages are modified.
 ./install.sh --profile workstation --sandbox
 ```
 
-The sandbox deploys selected configurations into a temporary environment without modifying the user's actual HOME.
+The sandbox deploys selected configurations into a temporary environment without modifying the user's actual HOME. It is a configuration deployment test, not a package installation or a complete operating system sandbox.
 
 ## Step 5 — Apply configurations
 
@@ -92,11 +94,9 @@ The sandbox deploys selected configurations into a temporary environment without
 ./install.sh --profile workstation --apply
 ```
 
-Configuration deployment requires interactive confirmation.
+Configuration deployment requires interactive confirmation. Existing managed files are protected through the transaction and backup mechanisms. Installation records are stored in the persistent Graphite registry.
 
-Existing managed files are protected through the transaction and backup mechanisms. Installation records are stored in the persistent Graphite registry.
-
-The apply mode never installs packages.
+The apply mode never installs packages. Review the plan before confirming, and repeat the dry-run if dependencies or local configurations have changed.
 
 ## Graphical applications
 
@@ -112,7 +112,7 @@ Review the plan before applying:
 ./install.sh --profile workstation --modules desktop --apply
 ```
 
-Graphite does not modify desktop environments or compositors.
+Graphite does not modify desktop environments or compositors. Install missing dependencies separately if required.
 
 ## Server installation
 
@@ -122,6 +122,8 @@ Graphite does not modify desktop environments or compositors.
 ./install.sh --profile server --dry-run
 ./install.sh --profile server --apply
 ```
+
+Review each stage before continuing. A graphical terminal emulator is not required for headless installations.
 
 ## Local customization
 
@@ -149,16 +151,14 @@ Apply uninstallation:
 ./uninstall.sh --apply
 ```
 
-Uninstallation requires interactive confirmation.
-
-Individual modules can also be selected:
+Uninstallation requires interactive confirmation. Individual modules can also be selected:
 
 ```bash
 ./uninstall.sh --modules editors --dry-run
 ./uninstall.sh --modules editors --apply
 ```
 
-See [Uninstallation](UNINSTALLATION.md) for registry behavior, conflict handling and restoration procedures.
+The module-specific example is an alternative to full uninstallation. See [Uninstallation](UNINSTALLATION.md) for registry behavior, conflict handling and restoration procedures.
 
 ## Further documentation
 

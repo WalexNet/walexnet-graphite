@@ -1,19 +1,23 @@
 # WalexNET Graphite — Compatibility
 
+**English** | [Español](es/COMPATIBILITY.md) · [README](../README.md)
+
 ## Supported distribution families
 
 WalexNET Graphite provides package management backends for Debian-based and Arch-based Linux distributions.
 
 | Distribution | Package backend | Validation status |
 |---|---|---|
-| Manjaro | Pacman | Development environment; final validation pending |
-| Debian | APT | Final validation pending |
-| MX Linux | APT | Compatibility adaptations implemented; final validation pending |
+| Manjaro | Pacman | Development environment; 19/19 regression tests passed |
+| Debian | APT | Reference environment; final validation pending |
+| MX Linux | APT | Compatibility adaptations implemented; 19/19 regression tests passed |
 | Arch Linux | Pacman | Supported backend; validation pending |
 | Ubuntu | APT | Supported backend; validation pending |
 | Linux Mint | APT | Supported backend; validation pending |
 | EndeavourOS | Pacman | Supported backend; validation pending |
 | CachyOS | Pacman | Supported backend; validation pending |
+
+Regression results refer to development builds of 2.0.0-dev tested on 8–9 December 2026. They do not certify every distribution version, hardware configuration or complete installation lifecycle. Final release validation remains pending. The exact distribution versions are not recorded in these regression summaries.
 
 Distribution detection does not guarantee that all required or optional packages are available in the configured repositories.
 
@@ -61,7 +65,7 @@ Application-specific themes and configuration files may be deployed independentl
 
 ## System independence
 
-Graphite does not modify:
+Graphite does not directly modify:
 
 - Kernel parameters.
 - Swap or ZRAM.
@@ -71,27 +75,22 @@ Graphite does not modify:
 - Network or firewall configuration.
 - Storage configuration.
 
+Package installation may nevertheless cause system changes through package maintainer scripts or upgrades. See [Package Installation](PACKAGE_INSTALLATION.md) and [Project Scope](SCOPE.md).
+
 ## Compatibility validation
 
 A distribution should only be considered validated after successful dependency planning, configuration preflight, installation, functional verification, uninstallation and restoration tests.
 
-Compatibility results must identify the tested distribution and version.
+Compatibility results must identify the tested distribution and version. See [Integration Testing](INTEGRATION_TESTING.md).
 
 ## Externally installed executables
 
-Graphite recognizes Starship and Fastfetch installations that
-are not managed by the distribution package manager.
+Graphite recognizes Starship and Fastfetch installations that are not managed by the distribution package manager.
 
-Supported standalone executables are reported as `external`
-when found in PATH and are excluded from dependency
-installation requests.
+Supported standalone executables are reported as `external` when found in PATH and are excluded from dependency installation requests.
 
-Packages installed through APT or Pacman retain precedence
-in dependency reporting.
+Packages installed through APT or Pacman retain precedence in dependency reporting.
 
-This detection is intentionally restricted to Starship and
-Fastfetch. Arbitrary executables are not considered equivalent
-to distribution packages.
+This detection is intentionally restricted to Starship and Fastfetch. Arbitrary executables are not considered equivalent to distribution packages.
 
-External executable versions, provenance and integrity are
-not independently validated by this mechanism.
+External executable versions, provenance and integrity are not independently validated by this mechanism.
