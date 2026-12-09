@@ -1,9 +1,41 @@
-# Desarrollo y escritorio
+# WalexNET Graphite — Development
 
-Lazarus 4.0, FPC 3.2.2, Geany 2.1, Python 3.13.5, GCC 14.2.0, Git 2.47.3, Fastfetch 2.45.0, Xfce Terminal 1.1.4.
+**English** | [Español](es/DEVELOPMENT.md)
 
-Lazarus: iniciar una vez, comprobar FPC, fuentes y Make. AnchorDocking habilitado en el equipo original; no recompilar el IDE innecesariamente. Seleccionar AcerGraphite, fuente JetBrainsMono Nerd Font Mono 10, margen 100. Geany: seleccionar Acer Graphite, fuente 10, margen 100, UTF-8 y 4 espacios. Terminal integrada Zsh y colores #d8dee9 / #171b22. Estos ajustes del IDE son manuales.
+## Working on the project
 
-Xfce Terminal se configura por Xfconf, no por terminalrc. Starship usa un fondo común para módulos opcionales para evitar separadores repetidos; plugin zsh-transient-prompt después de Starship. Fastfetch utiliza RGB ANSI con prefijo # en formatos, etiquetas de 12 caracteres y display.key.width=0. Por SSH no detectará necesariamente DE/WM ni fuente local.
+Use a regular user account. Work on `develop`, keep changes focused and review the [project scope](SCOPE.md) before adding functionality. Graphite is not an operating system optimization toolkit.
 
-Conky: ventana normal, debajo de aplicaciones, retraso 5 segundos al inicio. Verificar tras cerrar sesión. Autostarts no deseados se pueden ocultar individualmente con Hidden=true en copias de los .desktop en ~/.config/autostart (blueman, magnus, onboard, orca, print-applet, notas y notificadores MX); no se automatiza para conservar preferencias de accesibilidad.
+Read [the repository instructions](../AGENTS.md) and [contribution guide](../CONTRIBUTING.md) before changing code.
+
+## Configuration and application integration
+
+- Keep portable configuration sources under `configs/` and use `configs/manifest.tsv` for deployment mappings. Do not copy personal settings into the repository.
+- Keep the canonical Starship prompt in `configs/starship/starship.toml`; regenerate both variants after changing it and commit them together.
+
+```bash
+./scripts/generate-starship.sh
+```
+
+- Preserve the common background of optional Starship modules to avoid repeated separators. Initialize `zsh-transient-prompt` after Starship.
+- Preserve Fastfetch RGB ANSI formatting, including the `#` prefix where used, 12-character labels and `display.key.width=0`. SSH sessions may not detect the local desktop, window manager or font.
+- XFCE Terminal settings may be managed by Xfconf; do not assume that editing `terminalrc` alone changes a running session. Graphite distributes an application color scheme, not desktop settings.
+- Conky Classic and Minimal are manual or experimental configurations; Graphite does not start Conky or modify desktop autostart entries.
+
+## Manual editor checks
+
+Start Lazarus once and verify FPC, Make and fonts. Select the WalexNET Graphite source-editor scheme and check its actual displayed name in the IDE. In Geany, select the supplied Graphite scheme. The original workstation used JetBrainsMono Nerd Font Mono 10, a 100-column margin, UTF-8 and four-space indentation. These are optional manual preferences, not installer requirements. The original integrated terminal used Zsh and foreground/background colors `#d8dee9` / `#171b22`. Do not rebuild Lazarus or enable AnchorDocking just to apply a color scheme.
+
+## Historical reference environment
+
+The initial workstation used Lazarus 4.0, FPC 3.2.2, Geany 2.1, Python 3.13.5, GCC 14.2.0, Git 2.47.3, Fastfetch 2.45.0 and XFCE Terminal 1.1.4. These are historical observations, not pinned dependencies or minimum supported versions.
+
+## Verification
+
+```bash
+bash -n install.sh
+bash -n uninstall.sh
+./tests/test-integration-real.sh
+```
+
+Run the complete regression suite as well; see [integration testing](INTEGRATION_TESTING.md). Use trusted executables and isolated test environments. Update English and Spanish documentation together. Do not claim compatibility based on a test that skipped the relevant application.
