@@ -3,7 +3,7 @@
   <h1>WalexNET Graphite</h1>
   <p>A modular Linux configuration toolkit for terminal productivity and development environments.</p>
   <p><strong>English</strong> | <a href="README.es.md">Español</a></p>
-  <p><code>2.0.0-dev</code> · <a href="LICENSE">GPL-3.0-or-later</a> · Debian / APT · Arch / Pacman</p>
+  <p><code>2.0.0</code> · <a href="LICENSE">GPL-3.0-or-later</a> · Debian / APT · Arch / Pacman</p>
 </div>
 
 WalexNET Graphite brings together shell configurations, terminal tools, editor themes and application color schemes in a portable, modular and recoverable installation system. Originally developed for a lightweight Linux workstation, it has evolved into an independent configuration toolkit for Debian-based and Arch-based distributions.
@@ -220,7 +220,7 @@ See the [complete documentation index](docs/INDEX.md).
 
 ## Development status
 
-WalexNET Graphite 2.0.0 is currently under development (`2.0.0-dev`). Final distribution compatibility and installation lifecycle validation are in progress. The stable release has not yet been published.
+WalexNET Graphite 2.0.0 is currently under development (`2.0.0`). Final distribution compatibility and installation lifecycle validation are in progress. The stable release has not yet been published.
 
 ## License
 

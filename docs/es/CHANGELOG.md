@@ -2,7 +2,7 @@
 
 [English](../CHANGELOG.md) | **Español**
 
-## 2.0.0-dev — sin publicar
+## 2.0.0 — sin publicar
 
 ### Añadido
 

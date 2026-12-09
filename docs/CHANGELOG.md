@@ -2,7 +2,7 @@
 
 **English** | [Español](es/CHANGELOG.md)
 
-## 2.0.0-dev — unreleased
+## 2.0.0 — unreleased
 
 ### Added
 

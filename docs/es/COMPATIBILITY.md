@@ -17,7 +17,7 @@ WalexNET Graphite proporciona adaptadores de gestión de paquetes para distribuc
 | EndeavourOS | Pacman | Adaptador compatible; validación pendiente |
 | CachyOS | Pacman | Adaptador compatible; validación pendiente |
 
-Los resultados de regresión corresponden a versiones de desarrollo de 2.0.0-dev probadas los días 8 y 9 de diciembre de 2026. No certifican todas las versiones de las distribuciones, configuraciones de hardware ni el ciclo completo de instalación. La validación final de la publicación sigue pendiente. Las versiones exactas de las distribuciones no figuran en estos resúmenes de regresión.
+Los resultados de regresión corresponden a versiones de desarrollo de 2.0.0 probadas los días 8 y 9 de diciembre de 2026. No certifican todas las versiones de las distribuciones, configuraciones de hardware ni el ciclo completo de instalación. La validación final de la publicación sigue pendiente. Las versiones exactas de las distribuciones no figuran en estos resúmenes de regresión.
 
 La detección de una distribución no garantiza que todos los paquetes obligatorios u opcionales estén disponibles en los repositorios configurados.
 

@@ -4,7 +4,7 @@
 
 ## Versiones mantenidas
 
-Graphite 2.0.0-dev está en desarrollo. Todavía no se garantiza una versión estable 2.x ni un periodo de mantenimiento. La versión histórica 1.0.0 no tiene mantenimiento activo. Esta política debe revisarse antes de publicar 2.0.0.
+Graphite 2.0.0 está en desarrollo. Todavía no se garantiza una versión estable 2.x ni un periodo de mantenimiento. La versión histórica 1.0.0 no tiene mantenimiento activo. Esta política debe revisarse antes de publicar 2.0.0.
 
 ## Comunicación de vulnerabilidades
 
