@@ -1,74 +1,82 @@
-# Uninstallation planning
+# Uninstallation and restoration
 
-`./uninstall.sh --dry-run` (default) and `--status` list registered files and proposed actions. Use `--modules editors` or a comma-separated selection to narrow the plan. No files or snapshots are changed. `--apply` is deliberately rejected.
+**English** | [Español](es/UNINSTALLATION.md)
 
-Actions: `restore` (first known original), `remove` (originally absent), `keep-modified`, `keep-missing`, `keep-conflict`, `keep-invalid-original`, `defer-bat-cache`. The exact current ready manifest plus the two vendor files limits eligible paths. Unregistered files are not included. The current content hash, mode and owner must match the registry expectations. Backup ancestry and original mode are checked; historical original bytes do not have a recorded hash. Bat is deferred until its cache can be reconciled. A shared lock prevents concurrent Graphite writes during planning.
+## Current public interface
 
-Public apply remains disabled pending manual restoration and cache reconciliation. No package removal or directory cleanup is implemented.
+Inspect the registry and preview the proposed actions before applying changes:
 
-## Sandbox execution and registry removal
+```bash
+./uninstall.sh --status
+./uninstall.sh --dry-run
+```
 
-`tests/test-uninstall.sh` now exercises the internal `uninstall_run` function in a temporary HOME. The public CLI remains read-only (`--apply` still rejected). The function requires a regular user and an isolated `/tmp` HOME and state, takes the deployment lock, checks pending transactions, captures all eligible files, and writes a new journal. A `removed` record is replayed only for a completed uninstall transaction; it must match an active prior record and the captured file. Subsequent installs start a new ownership lifetime. Historical adoption excludes paths ever registered, including removed paths.
+Planning is the default. Neither command changes files or snapshots. A shared lock prevents concurrent Graphite writes during planning.
 
-Only `restore` and `remove` entries are executed. Bat is still deferred, and directories and packages are retained. The uninstall journal stores pre-uninstall files for rollback and interruption recovery using the existing recovery script. Ordinary `restore.sh` rejects uninstall journals until registry-aware undo is implemented. No power-loss durability or protection against unrelated processes modifying files concurrently is claimed. Manual restoration of older installation snapshots still requires registry reconciliation. No real HOME uninstall is enabled yet.
+To narrow the selection, use a module or a comma-separated list. Start with a selective test:
 
-## Bat cache reconciliation (sandbox only)
+```bash
+./uninstall.sh --modules editors --dry-run
+./uninstall.sh --modules editors --apply
+```
 
-The internal `uninstall_run core 1` opt-in rebuilds Bat's cache from the remaining
-configuration directory, with `BAT_CONFIG_PATH=/dev/null` to avoid loading a
-possibly stale theme selection. It stages the build in the uninstall snapshot,
-checks that Bat can list themes, journals replaced cache files before publishing,
-verifies the published bytes and checks theme listing again. A build or publish
-failure rolls back both configuration and cache. Other cache files are left
-untouched. If any registered Bat file is not eligible, all otherwise eligible
-Bat files are deferred as a group. The public plan still defers Bat and public
-apply remains disabled. The new automated test uses a mock Bat executable;
-actual Bat compatibility must be validated separately. No historical cache is
-adopted or restored as the baseline. The staged cache is retained in the snapshot.
+To uninstall the full registered selection:
 
-### Undo a completed uninstall (experimental)
+```bash
+./uninstall.sh --apply
+```
 
-`./scripts/undo-uninstall.sh --snapshot ID --dry-run` previews the latest committed
-registry journal if it is an uninstall. No public apply is available. The internal
-`undo_uninstall_run` is sandbox-only. All destinations must still match the
-post-uninstall baseline (original bytes/mode or absence), and the uninstall
-backup must match the prior installed SHA-256 and mode. A conflict rejects the
-entire operation. The undo takes a new snapshot of this baseline, reinstates the
-saved Graphite bytes, and commits a new normal registry entry. The original
-baseline is therefore equivalent in bytes and mode, but its snapshot ID changes.
-Bat cache is rebuilt from current themes, including subsequent additions, with
-rollback on failure. Historic snapshots are retained. The generic restore script
-refuses uninstall and undo journals; generic restoration of older installation
-snapshots is not yet registry-aware. Concurrent external writes and power loss
-are not covered by the advisory lock or atomic status marker.
+Public apply requires a non-root user, interactive stdin and stdout, the standard HOME-relative configuration layout, no sandbox marker and explicit confirmation under the exclusive lock. Any protected entry in the selected modules rejects the entire public uninstall. Choose a smaller selection or resolve the conflict manually. The preview is not a guarantee of success. The plan is rechecked after confirmation, and each file's installed hash and mode are checked immediately before applying it.
 
-## Public transactional operations (current interface)
+## Eligibility and actions
 
-This section supersedes earlier sandbox-only restrictions above. `./uninstall.sh
---dry-run` and `--status` preview the same selection as `--apply`, including Bat.
-Use `--modules editors` for a first selective test. Public apply requires a
-non-root user, interactive stdin and stdout, the standard HOME-relative config
-layout, no sandbox marker, and explicit confirmation under the exclusive lock.
-Any protected entry in the selected modules rejects the entire public uninstall;
-choose a smaller selection or resolve the conflict manually. Bat preflight
-also checks the executable and cache location before confirmation. The preview
-is not a guarantee of success. Recheck the plan after confirmation and each
-file's installed hash/mode immediately before applying it.
+Only the exact current ready manifest destinations and the two vendor files are eligible. Unregistered files are not included. Current content hash, mode and owner must match the registry expectations. Backup ancestry and original mode are checked; historical original bytes do not have a recorded hash.
 
-`./scripts/undo-uninstall.sh --snapshot ID --apply` restores only the latest
-completed uninstall registry journal, with the same interactive safeguards.
-Use `--dry-run` first. The printed uninstall completion ID identifies the
-snapshot. Do not install or adopt anything between uninstall and undo. Close
-applications that may write their configuration during the operation. Neither
-operation removes packages or directories. Keep all snapshots. Generic
-`restore.sh --apply` is now blocked if any committed registry journal exists,
-including when its active index is empty: legacy restores cannot yet reconcile
-registry history. Recovery of unfinished transactions remains separate.
+Planning actions include:
 
-`tests/test-uninstall-cli.sh` uses actual Vim configuration in a temporary HOME
-and a pseudoterminal (`script` from util-linux) to test public apply and undo,
-noninteractive refusal, cancellation, and rejection of modified files. It skips
-if Vim or script is unavailable. The test is environment-isolated, not an OS
-security sandbox. Other suites cover mocked Bat failures and internal real
-configuration integration. Power-loss durability, third-party concurrent writes,
-and cryptographic proof of historic originals remain outside the guarantees.
+- `restore`: restore the first known original.
+- `remove`: remove a file that was originally absent.
+- `keep-modified`, `keep-missing`, `keep-conflict`, `keep-invalid-original`: protect files with changes, missing content, conflicts or invalid originals.
+- `defer-bat-cache`: defer Bat files when cache reconciliation cannot proceed.
+
+Only restore and remove actions are executed. Packages and directories are retained. The uninstall journal captures pre-uninstall files for rollback and interruption recovery. A `removed` record is replayed only for a completed uninstall transaction; it must match an active prior record and the captured file. Subsequent installs start a new ownership lifetime. Historical adoption excludes paths ever registered, including removed paths.
+
+## Bat cache reconciliation
+
+The public plan includes Bat. Preflight checks the executable and cache location before confirmation. If any registered Bat file is ineligible, all otherwise eligible Bat files are deferred as a group.
+
+The cache is rebuilt from the remaining configuration directory with `BAT_CONFIG_PATH=/dev/null`, avoiding a possibly stale theme selection. The build is staged in the uninstall snapshot, theme listing is checked, replaced cache files are journaled before publishing, and published bytes and theme listing are verified. Build or publication failures roll back configuration and cache. Other cache files are left untouched. No historical cache is adopted or restored as the baseline. The staged cache is retained in the snapshot.
+
+## Undo a completed uninstall
+
+Use the uninstall completion ID printed by Graphite in place of `ID`:
+
+```bash
+./scripts/undo-uninstall.sh --snapshot ID --dry-run
+./scripts/undo-uninstall.sh --snapshot ID --apply
+```
+
+Only the latest completed uninstall registry journal can be undone, with the same interactive safeguards. Do not install or adopt anything between uninstall and undo. Close applications that may write their configuration during the operation.
+
+All destinations must still match the post-uninstall baseline (original bytes and mode, or absence), and the uninstall backup must match the prior installed SHA-256 and mode. A conflict rejects the entire operation. Undo takes a new snapshot of this baseline, reinstates the saved Graphite bytes and commits a new normal registry entry. The original baseline is equivalent in bytes and mode, but its snapshot ID changes. Bat cache is rebuilt from current themes, including subsequent additions, with rollback on failure.
+
+## Recovery and limitations
+
+Keep all snapshots. Generic `restore.sh --apply` is blocked if any committed registry journal exists, including when its active index is empty: legacy restores cannot yet reconcile registry history. Generic restoration also refuses uninstall and undo journals. Recovery of unfinished transactions remains separate and uses the existing recovery script.
+
+Neither uninstall nor undo removes packages or directories. Power-loss durability, third-party concurrent writes and cryptographic proof of historical originals remain outside the guarantees. The advisory lock only coordinates Graphite operations.
+
+## Testing
+
+`tests/test-uninstall.sh` exercises the internal `uninstall_run` function in a temporary HOME. `tests/test-uninstall-cli.sh` uses actual Vim configuration in a temporary HOME and a pseudoterminal (`script` from util-linux) to test public apply and undo, noninteractive refusal, cancellation and rejection of modified files. It skips if Vim or script is unavailable. The test is environment-isolated, not an OS security sandbox. Other suites cover mocked Bat failures and internal real-configuration integration. Actual Bat compatibility must be validated separately from mocked tests.
+
+## Historical development note
+
+Earlier revisions limited `uninstall_run` and `undo_uninstall_run` to an isolated `/tmp` HOME and state, rejected public apply, and initially deferred Bat. The internal `uninstall_run core 1` opt-in introduced Bat reconciliation. These restrictions describe earlier development stages, not the current public interface documented above.
+
+## Related documentation
+
+- [Installation](INSTALLATION.md)
+- [Installation registry](INSTALLATION_REGISTRY.md)
+- [Configuration transactions](CONFIG_TRANSACTION.md)
+- [Historical adoption](HISTORICAL_ADOPTION.md)

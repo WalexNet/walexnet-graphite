@@ -1,5 +1,7 @@
 # WalexNET Graphite — Configuration Export
 
+**English** | [Español](es/CONFIG_EXPORT.md)
+
 ## Purpose
 
 The configuration exporter collects locally installed application configurations into a compressed archive for development, inspection and configuration synchronization.

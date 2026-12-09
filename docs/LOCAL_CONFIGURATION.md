@@ -1,5 +1,7 @@
 # Local configuration and prompt variants
 
+**English** | [Español](es/LOCAL_CONFIGURATION.md)
+
 Graphite manages the base configuration, not `~/.config/zsh/local.zsh`,
 `aliases.local.zsh`, `~/.config/kitty/local.conf` or personal Kitty sessions.
 Kitty loads its optional local file through `globinclude` after the theme.
