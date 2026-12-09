@@ -4,7 +4,7 @@
 
 ## Supported versions
 
-Graphite 2.0.0-dev is under development. No stable 2.x release or maintenance period is promised yet. The historical 1.0.0 release is not actively maintained. This policy must be reviewed before publishing 2.0.0.
+Graphite 2.0.0 is under development. No stable 2.x release or maintenance period is promised yet. The historical 1.0.0 release is not actively maintained. This policy must be reviewed before publishing 2.0.0.
 
 ## Reporting a vulnerability
 
