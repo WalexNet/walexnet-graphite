@@ -9,7 +9,7 @@ manifest_plan() {
     IFS=, read -r -a requested <<< "$selected"
     [[ -n "$selected" && "$selected" != *, && "$selected" != ,* && "$selected" != *,,* ]] || return 1
     for item in "${requested[@]}"; do
-        case "$item" in core|terminal|editors|desktop|development|networking|system) ;; *) printf 'Invalid module: %s\n' "$item" >&2; return 1;; esac
+        case "$item" in core|terminal|editors|desktop|development|networking) ;; *) printf 'Invalid module: %s\n' "$item" >&2; return 1;; esac
     done
     [[ -f "$file" && ! -L "$file" ]] || return 1
     while IFS=$'\t' read -r mod component cmds src dst mode status extra; do
