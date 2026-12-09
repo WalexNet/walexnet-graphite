@@ -1,5 +1,7 @@
 # Third-party components
 
+**English** | [Español](es/THIRD_PARTY.md)
+
 WalexNET Graphite is distributed under GPL-3.0-or-later.
 
 Bundled third-party components retain their original

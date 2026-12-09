@@ -15,6 +15,29 @@ Read [project scope](docs/SCOPE.md) before changing behavior. Graphite manages a
 - `scripts/`: planning, diagnostics, recovery, export and other operator utilities.
 - `tests/`: regression and integration coverage; `vendor/`: pinned third-party files and original licenses; `assets/`: branding.
 
+### Library responsibilities
+
+| Library | Responsibility |
+|---|---|
+| `lib/actions.sh` | Explicit action planning and vendor checks; Bat executable selection. |
+| `lib/adoption.sh` | Historical adoption planning and journal provenance; no HOME configuration writes. |
+| `lib/backup.sh` | Authorized paths, safe directory checks and user configuration snapshots. |
+| `lib/cache.sh` | Bat cache target validation, staging journal and preservation of replaced files. |
+| `lib/common.sh` | Repository root, version, default dry-run and shared utilities. |
+| `lib/config.sh` | Validated configuration file deployment; depends on common and backup. |
+| `lib/detect.sh` | System and distribution detection, including MX identity. |
+| `lib/manifest.sh` | Read-only inventory and declarative mapping validation. |
+| `lib/modules.sh` | Available module selection and required/optional package lists. |
+| `lib/packages.sh` | Package abstraction and selection of APT/Pacman adapters. |
+| `lib/preflight.sh` | Read-only candidate validation using manifest, config, backup and actions. |
+| `lib/profiles.sh` | Validation and loading of installation profiles. |
+| `lib/registry.sh` | Committed journal replay and persistent registry index in sequence order. |
+| `lib/transaction.sh` | Shared transaction planning and coordination with cache and registry. |
+| `lib/undo-uninstall.sh` | Undo planning for the latest committed uninstall, checking prior bytes and modes. |
+| `lib/uninstall.sh` | Registry-based read-only uninstall planning and transactional uninstall. |
+
+Public modules are `core`, `terminal`, `editors`, `development`, `networking` and `desktop`. Do not reintroduce `system` as a public module because it appears in a historical manifest validation. Review the full implementation before changing internal contracts.
+
 ## Safety rules
 
 Preserve path validation, backup allowlists, ownership and permission checks, symbolic-link restrictions, transaction journals and locks. Never bypass preflight or write outside approved destinations. Capture originals before writing; preserve rollback and recovery behavior. Do not silently overwrite modified registered files, remove snapshots or rewrite registry history. Keep Bat cache reconciliation within the relevant transaction. Do not claim protection against external concurrent writes or power loss. Keep user-specific settings, editor state, credentials and exports out of Git. Do not broaden XDG support or external executable detection without explicit design and tests.
