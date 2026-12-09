@@ -1,29 +1,25 @@
-# WalexNET Graphite
+<div align="center">
+  <img src="assets/walexnet-graphite.svg" alt="WalexNET Graphite GNU/Linux" width="180">
+  <h1>WalexNET Graphite</h1>
+  <p>A modular Linux configuration toolkit for terminal productivity and development environments.</p>
+  <p><strong>English</strong> | <a href="README.es.md">Español</a></p>
+  <p><code>2.0.0-dev</code> · <a href="LICENSE">GPL-3.0-or-later</a> · Debian / APT · Arch / Pacman</p>
+</div>
 
-A modular Linux configuration toolkit for terminal productivity, development environments and a consistent visual identity.
-
-WalexNET Graphite brings together shell configurations, terminal tools, editor themes and application color schemes in a portable, modular and recoverable installation system.
-
-Originally developed for a lightweight Linux workstation, the project has evolved into an independent configuration toolkit for Debian-based and Arch-based distributions.
+WalexNET Graphite brings together shell configurations, terminal tools, editor themes and application color schemes in a portable, modular and recoverable installation system. Originally developed for a lightweight Linux workstation, it has evolved into an independent configuration toolkit for Debian-based and Arch-based distributions.
 
 ## Features
 
-- Modular installation architecture.
-- Distribution and environment detection.
-- Configurable installation profiles.
-- Shared Graphite color palette.
-- Shell aliases, functions and keyboard shortcuts.
-- Terminal productivity tools.
-- Editor configuration and syntax highlighting.
+- Modular installation architecture, environment detection and configurable profiles.
+- Shared Graphite color palette, shell aliases, functions and keyboard shortcuts.
+- Terminal productivity tools, editor configuration and syntax highlighting.
 - Required and optional dependency management.
-- Dry-run and isolated sandbox deployment.
-- Transactional configuration installation.
-- Persistent installation registry.
-- Configuration backups and restoration.
-- Transactional uninstallation.
+- Dry-run planning and isolated sandbox deployment.
+- Transactional configuration installation and uninstallation.
+- Persistent installation registry, configuration backups and restoration.
 - Adoption of existing Graphite installations.
-- Automated compatibility and integration tests.
 - Manifest-based configuration export.
+- Automated compatibility and integration tests.
 
 ## Applications
 
@@ -47,14 +43,9 @@ Originally developed for a lightweight Linux workstation, the project has evolve
 
 ## Distribution compatibility
 
-WalexNET Graphite provides package management backends for:
+Graphite provides package management backends for Debian-based distributions using APT and Arch-based distributions using Pacman. The primary development and validation environments are Manjaro, Debian and MX Linux.
 
-- Debian-based distributions using APT.
-- Arch-based distributions using Pacman.
-
-The primary development and validation environments are Manjaro, Debian and MX Linux.
-
-See [Compatibility](docs/COMPATIBILITY.md) for distribution-specific information and validation status.
+See [Compatibility](docs/COMPATIBILITY.md) for distribution-specific information and validation status. Backend support does not imply that every derivative has been tested.
 
 ## Installation profiles
 
@@ -81,7 +72,7 @@ Modules can be selected independently or combined with an installation profile.
 
 ## Getting started
 
-Run all Graphite commands as a regular user.
+Run all Graphite commands from the repository root as a regular user. Do not run the installer as root. Elevated privileges may be requested for explicit package installation through the distribution package manager.
 
 ### System detection
 
@@ -126,7 +117,7 @@ Optional dependencies can be explicitly included:
 ./install.sh --profile workstation --install-packages --with-optional
 ```
 
-On Arch-based distributions, package installation may involve a full system upgrade through Pacman. Package manager changes are not covered by Graphite configuration rollback.
+> On Arch-based distributions, package installation may involve a full system upgrade through Pacman. Package manager changes are not covered by Graphite configuration rollback.
 
 ### Test configuration deployment
 
@@ -142,9 +133,7 @@ The sandbox deploys configurations into a temporary HOME without modifying the u
 ./install.sh --profile workstation --apply
 ```
 
-Configuration deployment requires explicit interactive confirmation.
-
-The apply mode does not install packages.
+Configuration deployment requires explicit interactive confirmation. Apply mode does not install packages.
 
 ### Include graphical applications
 
@@ -152,11 +141,11 @@ The apply mode does not install packages.
 ./install.sh --profile workstation --modules desktop --dry-run
 ```
 
+See [Installation](docs/INSTALLATION.md) for the full installation procedure and [Uninstallation](docs/UNINSTALLATION.md) for removal and restoration instructions.
+
 ## Configuration safety
 
-Planning is the default execution mode.
-
-Graphite separates package installation from configuration deployment. Configuration changes are validated before deployment and managed through its transaction and installation registry mechanisms.
+Planning is the default execution mode. Graphite separates package installation from configuration deployment. Configuration changes are validated before deployment and managed through its transaction and installation registry mechanisms.
 
 The project includes functionality for:
 
@@ -171,13 +160,9 @@ Package installation and package manager updates are outside the configuration t
 
 ## Project scope
 
-WalexNET Graphite focuses on application configuration, terminal productivity and development environments.
+WalexNET Graphite focuses on application configuration, terminal productivity and development environments. It does not perform operating system optimization or general system maintenance.
 
-It does not perform operating system optimization or general system maintenance.
-
-Graphite does not modify system services, kernel parameters, swap configuration, boot settings, firewall rules or desktop environment configuration.
-
-DMS, Hyprland, KDE Plasma and XFCE remain outside the project's configuration scope.
+Graphite does not modify system services, kernel parameters, swap configuration, boot settings, firewall rules or desktop environment configuration. DMS, Hyprland, KDE Plasma and XFCE remain outside the project's configuration scope; the optional XFCE Terminal theme is an application-level integration.
 
 See [Project Scope](docs/SCOPE.md).
 
@@ -199,39 +184,45 @@ walexnet-graphite/
 ├── uninstall.sh
 ├── LICENSE
 ├── README.md
+├── README.es.md
 └── VERSION
 ```
 
 ## Documentation
 
+### User guides
+
 - [Installation](docs/INSTALLATION.md)
 - [Compatibility](docs/COMPATIBILITY.md)
-- [Project scope](docs/SCOPE.md)
-- [Local configuration](docs/LOCAL_CONFIGURATION.md)
 - [Package installation](docs/PACKAGE_INSTALLATION.md)
+- [Local configuration](docs/LOCAL_CONFIGURATION.md)
+- [Uninstallation](docs/UNINSTALLATION.md)
+- [Configuration export](docs/CONFIG_EXPORT.md)
+- [Historical installation adoption](docs/HISTORICAL_ADOPTION.md)
+
+### Architecture and development
+
+- [Project scope](docs/SCOPE.md)
 - [Configuration manifest](docs/CONFIG_MANIFEST.md)
 - [Configuration preflight](docs/CONFIG_PREFLIGHT.md)
+- [Installation actions](docs/INSTALL_ACTIONS.md)
 - [Configuration transactions](docs/CONFIG_TRANSACTION.md)
 - [Installation registry](docs/INSTALLATION_REGISTRY.md)
-- [Historical installation adoption](docs/HISTORICAL_ADOPTION.md)
-- [Uninstallation](docs/UNINSTALLATION.md)
 - [Integration testing](docs/INTEGRATION_TESTING.md)
 - [Development](docs/DEVELOPMENT.md)
-- [Third-party components](docs/THIRD_PARTY.md)
+
+### Release and licensing
+
 - [Changelog](docs/CHANGELOG.md)
-- [Configuration export](docs/CONFIG_EXPORT.md)
+- [Third-party components](docs/THIRD_PARTY.md)
 
 ## Development status
 
-WalexNET Graphite 2.0.0 is currently under development.
-
-Final distribution compatibility and installation lifecycle validation are in progress.
+WalexNET Graphite 2.0.0 is currently under development (`2.0.0-dev`). Final distribution compatibility and installation lifecycle validation are in progress. The stable release has not yet been published.
 
 ## License
 
-WalexNET Graphite is distributed under the GNU General Public License v3.0 or later.
-
-Third-party components retain their respective licenses.
+WalexNET Graphite is distributed under the GNU General Public License v3.0 or later. Third-party components retain their respective licenses.
 
 See [LICENSE](LICENSE) and [Third-party components](docs/THIRD_PARTY.md).
 
