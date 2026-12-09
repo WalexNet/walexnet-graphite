@@ -1,0 +1,6 @@
+FROM archlinux:base
+RUN pacman -Syu --noconfirm --needed bash git python zsh starship vim bat util-linux fzf \
+    coreutils findutils grep sed gawk tar gzip fastfetch eza fd procps-ng diffutils file ca-certificates shadow ncurses
+RUN useradd -m -s /bin/bash graphite
+USER graphite
+WORKDIR /home/graphite/repo

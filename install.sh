@@ -1,0 +1,400 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# WalexNET Graphite
+# Copyright (C) 2026 WalexNET
+
+set -euo pipefail
+
+SCRIPT_DIR="$(
+    cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &&
+    pwd -P
+)"
+
+source "$SCRIPT_DIR/lib/common.sh"
+source "$SCRIPT_DIR/lib/detect.sh"
+source "$SCRIPT_DIR/lib/packages.sh"
+source "$SCRIPT_DIR/lib/profiles.sh"
+source "$SCRIPT_DIR/lib/modules.sh"
+for library in backup config manifest actions preflight transaction; do
+    source "$SCRIPT_DIR/lib/$library.sh"
+done
+
+# Planning remains the default.
+GRAPHITE_DRY_RUN=1
+
+GRAPHITE_ACTION="help"
+GRAPHITE_PLAN_MODE=""
+GRAPHITE_WITH_OPTIONAL=0
+GRAPHITE_SELECTED_PROFILE=""
+GRAPHITE_REQUESTED_MODULES=()
+GRAPHITE_SELECTED_MODULES=()
+
+show_help() {
+    cat <<EOF
+$GRAPHITE_NAME $GRAPHITE_VERSION
+
+Modular Linux terminal and development environment configuration toolkit.
+
+Usage:
+    ./install.sh [OPTIONS]
+
+General options:
+    -h, --help           Show this help
+    -v, --version        Show Graphite version
+    --detect             Detect system and hardware
+    --packages           Audit package availability
+
+Profiles and modules:
+    --list-profiles      List available profiles
+    --list-modules       List available modules
+    --profile NAME       Select an installation profile
+    --modules LIST       Select additional or custom modules
+    --dry-run            Generate package and configuration plans
+    --sandbox            Deploy configuration files in a temporary HOME
+    --apply              Deploy configurations for installed applications
+    --install-packages   Install missing required packages only
+    --package-plan       Preview dependency installation without writing
+    --with-optional      Include available optional packages in either package mode
+
+Examples:
+    ./install.sh --detect
+    ./install.sh --packages
+
+    ./install.sh --profile workstation --dry-run
+
+    ./install.sh --profile workstation \\
+        --modules networking,desktop --dry-run
+
+    ./install.sh --modules terminal,editors --dry-run
+
+License:
+    GNU General Public License v3.0 or later
+
+The sandbox does not install packages or modify your actual HOME.
+--apply never installs packages; it requires interactive confirmation.
+EOF
+}
+
+parse_arguments() {
+    local -a parsed_modules=()
+
+    while (( $# > 0 )); do
+
+        case "$1" in
+
+            -h|--help)
+                GRAPHITE_ACTION="help"
+                ;;
+
+            -v|--version)
+                GRAPHITE_ACTION="version"
+                ;;
+
+            --detect)
+                GRAPHITE_ACTION="detect"
+                ;;
+
+            --packages)
+                GRAPHITE_ACTION="packages"
+                ;;
+
+            --list-profiles)
+                GRAPHITE_ACTION="list-profiles"
+                ;;
+
+            --list-modules)
+                GRAPHITE_ACTION="list-modules"
+                ;;
+
+            --profile)
+                (( $# >= 2 )) ||
+                    die "Missing profile name."
+
+                profile_valid "$2" ||
+                    die "Unknown profile: $2"
+
+                GRAPHITE_SELECTED_PROFILE="$2"
+                GRAPHITE_ACTION="plan"
+                shift
+                ;;
+
+            --modules)
+                (( $# >= 2 )) ||
+                    die "Missing module list."
+
+                [[ -n "$2" && "$2" != ,* &&
+                   "$2" != *, && "$2" != *,,* ]] ||
+                    die "Invalid module list."
+
+                IFS=',' read -r -a parsed_modules <<< "$2"
+
+                local module
+
+                for module in "${parsed_modules[@]}"; do
+                    module_valid "$module" ||
+                        die "Unknown module: $module"
+
+                    GRAPHITE_REQUESTED_MODULES+=("$module")
+                done
+
+                GRAPHITE_ACTION="plan"
+                shift
+                ;;
+
+            --dry-run|--sandbox|--apply|--install-packages|--package-plan)
+                [[ -z "$GRAPHITE_PLAN_MODE" || "$GRAPHITE_PLAN_MODE" == "$1" ]] ||
+                    die "Choose only one execution mode."
+                GRAPHITE_PLAN_MODE="$1"
+                GRAPHITE_DRY_RUN=1
+                GRAPHITE_ACTION="plan"
+                ;;
+
+            --with-optional)
+                GRAPHITE_WITH_OPTIONAL=1
+                ;;
+
+            *)
+                die "Unknown option: $1"
+                ;;
+
+        esac
+
+        shift
+
+    done
+    if [[ "$GRAPHITE_WITH_OPTIONAL" == 1 && ( "$GRAPHITE_ACTION" != plan || ( "$GRAPHITE_PLAN_MODE" != --install-packages && "$GRAPHITE_PLAN_MODE" != --package-plan ) ) ]]; then
+        die "--with-optional requires --install-packages or --package-plan."
+    fi
+    if [[ "$GRAPHITE_PLAN_MODE" == --install-packages || "$GRAPHITE_PLAN_MODE" == --package-plan ]]; then
+        [[ "$GRAPHITE_ACTION" == plan ]] || die "Conflicting actions."
+    fi
+}
+
+select_modules() {
+    local module
+    local -A seen=()
+
+    local -a candidates=()
+
+    if [[ -n "$GRAPHITE_SELECTED_PROFILE" ]]; then
+
+        profile_load "$GRAPHITE_SELECTED_PROFILE"
+
+        candidates+=("${PROFILE_MODULES[@]}")
+
+    elif (( ${#GRAPHITE_REQUESTED_MODULES[@]} == 0 )); then
+
+        profile_load "$GRAPHITE_PROFILE"
+
+        candidates+=("${PROFILE_MODULES[@]}")
+
+    else
+
+        GRAPHITE_SELECTED_PROFILE="custom"
+
+    fi
+
+    candidates+=("${GRAPHITE_REQUESTED_MODULES[@]}")
+
+    GRAPHITE_SELECTED_MODULES=()
+
+    for module in "${candidates[@]}"; do
+
+        module_valid "$module" ||
+            die "Unknown module: $module"
+
+        if [[ -z "${seen[$module]+x}" ]]; then
+
+            seen["$module"]=1
+
+            GRAPHITE_SELECTED_MODULES+=("$module")
+
+        fi
+
+    done
+}
+
+initialize_system() {
+    require_non_root
+
+    show_banner
+
+    detect_system
+    packages_init
+}
+
+audit_packages() {
+    section "Package management"
+
+    printf '%-24s %s\n' \
+        "Package manager:" "$GRAPHITE_PACKAGE_MANAGER" \
+        "Package backend:" "$GRAPHITE_PACKAGE_BACKEND"
+
+    section "Core packages"
+
+    package_report \
+        zsh starship fastfetch eza bat \
+        fzf zoxide curl git \
+        zsh-autosuggestions \
+        zsh-syntax-highlighting
+
+    section "Editors"
+
+    package_report micro vim geany
+
+    section "Development packages"
+
+    package_report \
+        python python-pip build-tools \
+        shellcheck jq fpc lazarus
+
+    section "Networking packages"
+
+    package_report \
+        ssh-client dns-tools iproute \
+        iperf3 tcpdump nmap
+
+    section "Desktop packages"
+
+    package_report kitty xfce4-terminal conky
+
+    printf '\n'
+    log_success "Package audit completed."
+}
+
+installation_plan() {
+    initialize_system
+
+    select_modules
+    GRAPHITE_PLAN_MODE=${GRAPHITE_PLAN_MODE:---dry-run}
+
+    section "Installation plan"
+
+    printf '%-24s %s\n' \
+        "Mode:" "${GRAPHITE_PLAN_MODE#--}" \
+        "Distribution:" "$GRAPHITE_OS_NAME" \
+        "Package manager:" "$GRAPHITE_PACKAGE_MANAGER" \
+        "Detected profile:" "$GRAPHITE_PROFILE" \
+        "Selected profile:" "$GRAPHITE_SELECTED_PROFILE"
+
+    section "Selected modules"
+
+    local module
+
+    for module in "${GRAPHITE_SELECTED_MODULES[@]}"; do
+
+        printf '  %-16s %s\n' \
+            "$module" \
+            "$(module_description "$module")"
+
+    done
+
+    if profile_valid "$GRAPHITE_SELECTED_PROFILE"; then
+        profile_show
+    fi
+
+    if [[ "$GRAPHITE_DMS" != "not-detected" ]]; then
+        log_info "DMS configuration is protected."
+    fi
+
+    modules_collect "${GRAPHITE_SELECTED_MODULES[@]}"
+
+    modules_show_plan
+
+    case "$GRAPHITE_PLAN_MODE" in
+        --package-plan|--install-packages)
+            section "Dependency installation plan"
+            local dependency_mode=preview
+            [[ "$GRAPHITE_PLAN_MODE" != --install-packages ]] || dependency_mode=install
+            packages_dependency_phase "$GRAPHITE_WITH_OPTIONAL" "$dependency_mode" || die "Dependency phase failed or cancelled."
+            return 0
+            ;;
+    esac
+
+    local selected
+    selected=$(IFS=,; printf '%s' "${GRAPHITE_SELECTED_MODULES[*]}")
+    section "Configuration plan (currently installed applications)"
+    manifest_plan "$selected" || die "Configuration plan failed."
+    if [[ "$GRAPHITE_PLAN_MODE" == --sandbox ]]; then
+        section "Isolated configuration deployment"
+        "$SCRIPT_DIR/scripts/test-deployment.sh" --modules "$selected" || die "Sandbox deployment failed."
+    else
+        section "Configuration preflight"
+        preflight_configs "$selected" || die "Configuration preflight failed."
+        # Also validate both vendor destinations, which are not rows of manifest.tsv.
+        local plan component src dst
+        plan=$(transaction_plan "$selected") || die "Expanded plan failed."
+        if [[ -n "$plan" ]]; then
+            while IFS=$'\t' read -r component src dst; do
+                [[ "$src" == vendor/* ]] || continue
+                config_install_file "$src" "$dst" 644 || die "Vendor preflight failed."
+            done <<< "$plan"
+        fi
+        if [[ "$GRAPHITE_PLAN_MODE" == --apply ]]; then
+            local logical package
+            for logical in "${GRAPHITE_REQUIRED_PACKAGES[@]}"; do
+                package=$(package_resolve "$logical")
+                package_installed "$package" || die "Required package missing: $package (no packages installed by --apply)."
+            done
+            [[ -t 0 ]] || die "--apply requires an interactive terminal."
+            log_warning "Configuration files may be replaced. A snapshot will be retained. No packages will be installed."
+            confirm "Apply configurations to $HOME?" || die "Cancelled."
+            transaction_run "$selected" apply || die "Configuration deployment failed."
+        else
+            log_success "No files or packages changed."
+        fi
+    fi
+}
+
+main() {
+    parse_arguments "$@"
+
+    case "$GRAPHITE_ACTION" in
+
+        help)
+            show_help
+            ;;
+
+        version)
+            printf '%s %s\n' \
+                "$GRAPHITE_NAME" "$GRAPHITE_VERSION"
+            ;;
+
+        detect)
+            require_non_root
+            show_banner
+            detect_system
+            show_system_info
+
+            printf '\n'
+            log_success "System detection completed."
+            ;;
+
+        packages)
+            initialize_system
+            audit_packages
+            ;;
+
+        list-profiles)
+            show_banner
+            profiles_list
+            ;;
+
+        list-modules)
+            show_banner
+            modules_list
+            ;;
+
+        plan)
+            installation_plan
+            ;;
+
+        *)
+            die "Invalid action."
+            ;;
+
+    esac
+}
+
+main "$@"

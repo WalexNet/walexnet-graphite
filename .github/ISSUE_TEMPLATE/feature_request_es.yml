@@ -1,0 +1,25 @@
+name: Propuesta de funcionalidad (ES)
+description: Describe un error o mejora de Graphite.
+body:
+- type: markdown
+  attributes:
+    value: No publiques secretos, configuraciones privadas ni vulnerabilidades. Consulta
+      SECURITY.md.
+- type: textarea
+  id: problem
+  attributes:
+    label: Problema o caso de uso
+  validations:
+    required: true
+- type: textarea
+  id: proposal
+  attributes:
+    label: Cambio propuesto
+  validations:
+    required: true
+- type: textarea
+  id: alternatives
+  attributes:
+    label: Alternativas consideradas
+  validations:
+    required: false

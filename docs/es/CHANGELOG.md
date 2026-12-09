@@ -1,0 +1,39 @@
+# Historial de cambios
+
+[English](../CHANGELOG.md) | **Español**
+
+## 2.0.0-dev — sin publicar
+
+### Añadido
+
+- Arquitectura de instalación modular, adaptadores APT y Pacman, detección de distribuciones y perfiles de instalación.
+- Temas Graphite compartidos, variantes configurables de Starship e identidad visual adaptable de Fastfetch.
+- Manifiesto declarativo de configuración, planificación de acciones de solo lectura y validación previa al despliegue.
+- Instalación explícita de paquetes obligatorios y opcionales, separada del despliegue de configuraciones.
+- Despliegue en sandbox aislado, aplicación transaccional de configuraciones, copias, reversión y recuperación de transacciones interrumpidas.
+- Registro persistente de instalación, adopción histórica, desinstalación transaccional y reversión de la última desinstalación completada.
+- Publicación y conciliación de caché de Bat mediante diarios de transacción.
+- Exportación basada en el manifiesto, simulación, validación de rutas y rechazo de enlaces simbólicos.
+- Detección de ejecutables Starship y Fastfetch instalados externamente, con rutas y contadores en los informes de dependencias.
+- Pruebas automatizadas de regresión, integración del ciclo de vida, exportación y compatibilidad de paquetes externos.
+- Documentación bilingüe en inglés y español, normas de desarrollo y contribución.
+
+### Cambiado
+
+- Separación de la optimización del sistema operativo del alcance de configuración de aplicaciones de Graphite.
+- Sustitución del descubrimiento recursivo de configuraciones por una selección explícita de exportación basada en el manifiesto.
+- Actualización del logotipo hexagonal Graphite con NET en naranja y eliminación de recursos obsoletos de Acer del árbol actual.
+
+### Corregido
+
+- Adaptaciones de compatibilidad con Debian y MX Linux.
+- Solicitudes redundantes de instalación de paquetes para ejecutables independientes compatibles ya disponibles en PATH.
+- Integración portable de fzf.
+
+### Validación
+
+- Suite de regresión: 19/19 scripts superados en Manjaro y MX Linux durante el desarrollo. Pendientes la validación completa de publicación y la revisión de pruebas omitidas.
+
+## 1.0.0 — 2026-12-04
+
+Primera consolidación: configuraciones separadas, temas Lazarus/Geany, soporte Kitty, Nerd Fonts, Starship Powerline y prompt transitorio, Fastfetch con alineación manual, Conky persistente, Xfconf y optimización ZRAM/journal. En esa etapa quedaron pendientes la prueba integral en instalación limpia y la fijación de versiones de dependencias externas. La optimización del sistema es funcionalidad histórica, fuera del alcance de la versión 2.0.

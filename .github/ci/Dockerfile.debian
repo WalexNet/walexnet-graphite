@@ -1,0 +1,8 @@
+FROM debian:trixie-slim
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    bash git python3 zsh starship vim bat util-linux fzf coreutils findutils grep sed gawk tar gzip \
+    fastfetch eza fd-find procps diffutils file ca-certificates passwd ncurses-bin && \
+    rm -rf /var/lib/apt/lists/*
+RUN useradd -m -s /bin/bash graphite
+USER graphite
+WORKDIR /home/graphite/repo

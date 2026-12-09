@@ -1,0 +1,52 @@
+name: Graphite CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [debian, arch]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build test environment
+        run: docker build -f .github/ci/Dockerfile.${{ matrix.distro }} -t graphite-ci:${{ matrix.distro }} .github/ci
+      - name: Run regression as an unprivileged user
+        shell: bash
+        run: |
+          set -euo pipefail
+          name="graphite-ci-${{ matrix.distro }}"
+          mkdir -p "$RUNNER_TEMP/graphite-logs"
+          docker create --name "$name" graphite-ci:${{ matrix.distro }} bash -c '
+            set -euo pipefail
+            mkdir -p "$HOME/repo" "$HOME/results"
+            tar -xf /tmp/source.tar -C "$HOME/repo"
+            cd "$HOME/repo"
+            while IFS= read -r -d "" f; do bash -n "$f"; done < <(find lib scripts modules distros tests -type f -name "*.sh" -print0)
+            bash -n install.sh; bash -n uninstall.sh
+            (cd vendor/zsh-transient-prompt && sha256sum --check --strict SHA256SUMS)
+            bash scripts/run-tests.sh --strict --log-dir "$HOME/results"
+          '
+          trap 'docker cp "$name:/home/graphite/results/." "$RUNNER_TEMP/graphite-logs/" || true; docker rm -f "$name" >/dev/null || true' EXIT
+          git archive --format=tar HEAD > "$RUNNER_TEMP/graphite-source.tar"
+          docker cp "$RUNNER_TEMP/graphite-source.tar" "$name:/tmp/source.tar"
+          docker start -a "$name"
+          test "$(docker inspect -f '{{.State.ExitCode}}' "$name")" = 0
+      - name: Upload regression logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-${{ matrix.distro }}
+          path: ${{ runner.temp }}/graphite-logs/
+          if-no-files-found: warn
+          retention-days: 14
