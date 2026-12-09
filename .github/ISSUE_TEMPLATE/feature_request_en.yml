@@ -1,0 +1,24 @@
+name: Feature request (EN)
+description: Describe a Graphite bug or improvement.
+body:
+- type: markdown
+  attributes:
+    value: Do not post secrets, private configurations or vulnerabilities. See SECURITY.md.
+- type: textarea
+  id: problem
+  attributes:
+    label: Problem or use case
+  validations:
+    required: true
+- type: textarea
+  id: proposal
+  attributes:
+    label: Proposed change
+  validations:
+    required: true
+- type: textarea
+  id: alternatives
+  attributes:
+    label: Alternatives considered
+  validations:
+    required: false

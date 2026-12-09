@@ -1,0 +1,36 @@
+name: Bug report (EN)
+description: Describe a Graphite bug or improvement.
+body:
+- type: markdown
+  attributes:
+    value: Do not post secrets, private configurations or vulnerabilities. See SECURITY.md.
+- type: input
+  id: version
+  attributes:
+    label: Graphite version or commit
+  validations:
+    required: true
+- type: input
+  id: distribution
+  attributes:
+    label: Distribution and version
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Steps to reproduce
+  validations:
+    required: true
+- type: textarea
+  id: expected
+  attributes:
+    label: Expected behavior
+  validations:
+    required: true
+- type: textarea
+  id: actual
+  attributes:
+    label: Actual behavior and redacted logs
+  validations:
+    required: true

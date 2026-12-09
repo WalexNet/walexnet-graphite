@@ -43,3 +43,12 @@ La prueba de documentación requiere Python 3 (solo biblioteca estándar). Compr
 ```bash
 bash tests/test-documentation.sh
 ```
+
+## Ejecutor de regresión integrado
+
+El repositorio incluye un ejecutor de regresión portable. El modo estricto rechaza los marcadores explícitos de omisión. GitHub Actions lo ejecuta en contenedores Debian y Arch como usuario sin privilegios. Las pruebas en contenedores no certifican la representación gráfica ni todas las distribuciones. Los logs se conservan como artefactos del workflow.
+
+```bash
+./scripts/run-tests.sh
+./scripts/run-tests.sh --strict
+```

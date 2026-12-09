@@ -43,3 +43,12 @@ The documentation test requires Python 3 (standard library only). It checks EN/E
 ```bash
 bash tests/test-documentation.sh
 ```
+
+## Integrated regression runner
+
+The repository includes a portable regression runner. Strict mode rejects explicit skip markers. GitHub Actions runs it in Debian and Arch containers as a regular user. Container tests do not certify graphical rendering or every distribution. Logs are retained as workflow artifacts.
+
+```bash
+./scripts/run-tests.sh
+./scripts/run-tests.sh --strict
+```
