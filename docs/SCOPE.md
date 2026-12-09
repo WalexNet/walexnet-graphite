@@ -1,5 +1,7 @@
 # WalexNET Graphite — Project Scope
 
+**English** | [Español](es/SCOPE.md)
+
 ## Purpose
 
 WalexNET Graphite is a modular Linux configuration toolkit focused on terminal productivity, development tools and a consistent visual identity across supported applications.

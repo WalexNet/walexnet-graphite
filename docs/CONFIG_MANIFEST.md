@@ -1,5 +1,25 @@
 # Configuration manifest
 
-`configs/manifest.tsv` maps module, component, alternative executables (pipe-separated), source relative to configs/, destination relative to HOME, mode and status. `scripts/plan-configs.sh --modules core,terminal,editors` prints a read-only inventory. `candidate` means the executable is currently found; `missing-command` does not mean the package cannot be installed later. Desktop entries are explicit and a graphical session is required for candidate status. Manual and experimental entries are not deployment candidates.
+**English** | [Español](es/CONFIG_MANIFEST.md)
 
-This is not an installer. No files in HOME are created and no package operations are performed. The inventory does not yet verify destination symlinks, backup allowlists or arbitrary XDG paths. The actual installer must run the existing safe deployment checks, extend its allowlist narrowly for Bat and XFCE schemes, and resolve XDG locations safely. Do not deploy from this manifest directly. Lazarus uses the conventional ~/.lazarus directory; other primary config paths are not inferred. Bat cache, transient prompt dependency and Fastfetch logo selection are follow-up steps. Conky is never started by the manifest. No DMS or Hyprland files are listed.
+## Format and inventory
+
+`configs/manifest.tsv` maps seven fields: module, component, alternative executables (pipe-separated), source relative to `configs/`, destination relative to HOME, mode and status.
+
+```bash
+./scripts/plan-configs.sh --modules core,terminal,editors
+```
+
+This command prints a read-only inventory. `candidate` means an executable is currently found; `missing-command` does not mean the package cannot be installed later. Desktop entries are explicit and a graphical session is required for candidate status. Manual and experimental entries are not deployment candidates.
+
+## Deployment boundaries
+
+The inventory is not an installer. It creates no files in HOME and performs no package operations. It does not itself verify destination symlinks, backup allowlists or arbitrary XDG paths. Deployment must use the preflight and transaction mechanisms rather than copying directly from the manifest. The backup allowlist narrowly authorizes Bat and XFCE theme paths alongside existing entries. Custom XDG roots remain unsupported for deployment.
+
+Lazarus uses the conventional `~/.lazarus` directory; other primary configuration paths are not inferred. Bat cache, transient prompt dependency and Fastfetch logo selection are handled as installation actions. Conky is never started by the manifest. No DMS or Hyprland files are listed.
+
+## Related documentation
+
+- [Configuration preflight](CONFIG_PREFLIGHT.md)
+- [Installation actions](INSTALL_ACTIONS.md)
+- [Configuration transactions](CONFIG_TRANSACTION.md)

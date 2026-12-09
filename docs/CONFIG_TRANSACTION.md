@@ -1,72 +1,60 @@
-# Experimental configuration transaction
+# Configuration transactions
 
-Run `tests/test-transaction.sh` and `scripts/test-deployment.sh --modules core,terminal,editors,desktop`.
-The latter creates and removes an isolated HOME. No package installation or desktop configuration is activated.
-The expanded plan adds the two verified vendor files. All targets are captured before writing.
-On an ordinary error or handled signal the snapshot is restored. Status is recorded in transaction.status.
-Bat builds a disposable cache inside the snapshot, not the user's real cache.
-This is not yet a production transaction: empty directories may remain after rollback, concurrent changes are not protected, SIGKILL and power loss require recovery, and publishing/restoring the real Bat cache remains pending. The sandbox runner deletes its state on success. Do not enable --apply yet.
+**English** | [Español](es/CONFIG_TRANSACTION.md)
 
-## Hardened sandbox and recovery
+## Execution modes
 
-The installer now accepts `--sandbox` with the existing profile/module options.
-It audits package availability, then deploys only configurations for installed
-applications into a temporary HOME. `--dry-run` also prints the configuration
-plan and validates the real HOME without creating state. `--apply` is still
-blocked: real Bat cache publication and rollback are not implemented.
+```bash
+./install.sh --modules editors --dry-run
+./install.sh --modules editors --sandbox
+./install.sh --modules editors --apply
+```
 
-New snapshots record HOME, and existing backup roots must be owned by the user
-with mode 0700 and no symbolic-link ancestors. A nonblocking advisory `flock`
-on the backup root coordinates Graphite deployments and explicit restores using
-the same state directory. Unresolved transaction states block new deployments.
-Snapshots are not created for unchanged files; this does not repair missing Bat
-caches. Rollback removes only recorded, previously absent, empty directories.
-A failed sandbox is retained and its path printed for diagnosis.
+Dry-run prints the plan and validates the real HOME without creating state. Sandbox audits package availability and deploys configurations for installed applications into a temporary HOME. A successful sandbox removes its state; a failed sandbox is retained and its path printed for diagnosis.
 
-For interrupted transactions use `scripts/recover-transaction.sh --snapshot ID
---dry-run`, then `--apply` only after reviewing the plan. Recovery is scoped to
-snapshots bound to the current HOME. Preparing transactions are marked aborted
-without restoring partial captures; deploying and rollback-failed states can
-restore the captured files. Existing user changes may be overwritten by explicit
-recovery. Legacy backups without HOME metadata still support ordinary restore.
-A lock is advisory, does not prevent other programs modifying the filesystem,
-and coordinates only clients using the same state directory. Atomic status
-renames do not guarantee durability after power loss; SIGKILL is not caught.
+Apply requires a regular user and interactive confirmation. Missing required packages stop apply; missing optional applications are skipped. Apply does not install packages or change system settings. Package installation is a separate explicit mode; `--with-optional` is not accepted with `--apply` or `--sandbox`. Do not combine execution modes.
 
-## Bat cache publication (sandbox)
+## Snapshots, locking and rollback
 
-The transaction builds Bat's cache in a staging directory and checks for
-`walexnet-graphite` in `--list-themes`. Generated top-level regular files are
-published individually under `${XDG_CACHE_HOME:-$HOME/.cache}/bat` after
-recording their previous contents or absence in `bat-journal`. Unrelated
-cache files are retained. The journal binds recovery to the same cache path;
-custom BAT_CACHE_PATH values and symlinked cache paths are rejected. A full
-snapshot restore also restores the recorded cache files; partial restores of
-snapshots with a cache journal are rejected. Existing snapshots without a
-journal remain supported.
+The expanded plan adds the two verified vendor files. All targets are captured before writing. On an ordinary error or handled signal the snapshot is restored. Status is recorded in `transaction.status`.
 
-Publication is not atomic across the whole cache set and does not coordinate
-with other Bat processes. Cache directories can remain empty after rollback.
-The staging directory and previous replaced cache files are retained in the
-snapshot. Tests use a mock Bat; real Bat publication remains to be validated
-in a sandbox. `--apply` and `--with-optional` remain disabled. No packages
-are installed by this update.
+New snapshots record HOME. Existing backup roots must be owned by the user with mode `0700` and no symbolic-link ancestors. A nonblocking advisory `flock` on the backup root coordinates Graphite deployments and explicit restores using the same state directory. Unresolved transaction states block new deployments.
 
-## Configuration-only apply
+Unchanged configurations do not create snapshots or repair missing Bat caches. Rollback removes only recorded, previously absent, empty directories.
 
-`./install.sh --modules editors --apply` requires a regular user and an
-interactive confirmation. It does not invoke package installation or change
-system settings. Missing required packages stop apply; missing optional
-applications are skipped. The package plan remains informational. Use
-`--sandbox` first. Do not combine execution modes. Package installation and
-`--with-optional` are not implemented yet.
+## Bat cache publication
 
-When Bat files change, the cache journal is prepared before publication.
-Published files are compared byte-for-byte with staged files and the theme is
-checked using the published cache path before marking completion. A failed
-check triggers rollback. Identical configurations do not repair a separately
-removed cache. Cache files are not published as one atomic group.
+When Bat files change, the transaction builds the cache in a staging directory and checks for `walexnet-graphite` in `--list-themes`. Generated top-level regular files are published individually under `${XDG_CACHE_HOME:-$HOME/.cache}/bat` after recording their previous contents or absence in `bat-journal`. Unrelated cache files are retained.
 
-Use `scripts/restore.sh --list` and `scripts/restore.sh --snapshot <ID>
---dry-run` before restoring. Restore can overwrite later changes. Do not run
-other editors or Bat cache rebuilds concurrently with deployment or restore.
+The journal binds recovery to the same cache path; custom `BAT_CACHE_PATH` values and symlinked cache paths are rejected. Published files are compared byte-for-byte with staged files and the theme is checked using the published cache path before marking completion. A failed check triggers rollback.
+
+Publication is not atomic across the whole cache set and does not coordinate with other Bat processes. Cache directories can remain empty after rollback. The staging directory and previous replaced cache files are retained in the snapshot.
+
+## Recovery and restoration
+
+```bash
+./scripts/recover-transaction.sh --snapshot ID --dry-run
+./scripts/recover-transaction.sh --snapshot ID --apply
+```
+
+Review the plan before applying recovery. Recovery is scoped to snapshots bound to the current HOME. Preparing transactions are marked aborted without restoring partial captures; deploying and rollback-failed states can restore captured files. Explicit recovery may overwrite existing user changes.
+
+```bash
+./scripts/restore.sh --list
+./scripts/restore.sh --snapshot ID --dry-run
+```
+
+Generic restore is blocked for apply when any committed registry journal exists, even if its active index is empty. Legacy backups without HOME metadata can still be eligible for ordinary restore, subject to current restrictions. Where a full snapshot restore is permitted, recorded cache files are also restored; partial restores of snapshots with a cache journal are rejected. Existing snapshots without a cache journal remain supported subject to the same restrictions.
+
+Use the registry-aware uninstall and undo interfaces for completed installations and uninstalls. See [Uninstallation](UNINSTALLATION.md).
+
+## Tests and limitations
+
+```bash
+bash tests/test-transaction.sh
+./scripts/test-deployment.sh --modules core,terminal,editors,desktop
+```
+
+The deployment test uses an isolated HOME and does not install packages or activate desktop configuration. Transaction tests include mocked Bat behavior; this is not proof of compatibility with every real Bat version.
+
+Do not run editors or Bat cache rebuilds concurrently with deployment or restore. Locks are advisory and coordinate only clients sharing the same state directory. They do not prevent unrelated programs from changing files. `SIGKILL` is not caught; atomic status renames do not guarantee durability after power loss. Empty directories may remain after rollback. Retain snapshots and use recovery for unfinished transactions.
