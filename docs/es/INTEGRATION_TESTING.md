@@ -35,3 +35,11 @@ bash -c 'set -e; for test in tests/test-*.sh; do bash "$test"; done'
 ```
 
 La prueba de integración no sustituye las pruebas unitarias, de sandbox ni de inyección de fallos. Registra el commit, la distribución y su versión, los resultados y las comprobaciones omitidas. Una suite superada no demuestra compatibilidad completa de las aplicaciones ni durabilidad ante cortes de alimentación. Consulta [compatibilidad](COMPATIBILITY.md) y [transacciones de configuración](CONFIG_TRANSACTION.md).
+
+## Validación de documentación
+
+La prueba de documentación requiere Python 3 (solo biblioteca estándar). Comprueba pares EN/ES, selectores de idioma, bloques de código y enlaces relativos Markdown y HTML según las convenciones del repositorio. No verifica la calidad de la traducción, los fragmentos de anclaje ni las URL externas.
+
+```bash
+bash tests/test-documentation.sh
+```

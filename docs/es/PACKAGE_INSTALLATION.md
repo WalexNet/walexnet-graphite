@@ -51,5 +51,5 @@ La selección de paquetes opcionales no se admite deliberadamente con `--apply` 
 
 - [Instalación](INSTALLATION.md)
 - [Compatibilidad](COMPATIBILITY.md)
-- [Transacciones de configuración](../CONFIG_TRANSACTION.md) (EN)
-- [Alcance del proyecto](../SCOPE.md) (EN)
+- [Transacciones de configuración](CONFIG_TRANSACTION.md)
+- [Alcance del proyecto](SCOPE.md)

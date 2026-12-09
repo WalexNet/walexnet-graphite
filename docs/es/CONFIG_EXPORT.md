@@ -97,8 +97,8 @@ Comprueba la creación del archivo comprimido, el comportamiento de dry-run, la 
 
 ## Documentación relacionada
 
-- [Manifiesto de configuración](../CONFIG_MANIFEST.md)
+- [Manifiesto de configuración](CONFIG_MANIFEST.md)
 - [Configuración local](LOCAL_CONFIGURATION.md)
-- [Transacciones de configuración](../CONFIG_TRANSACTION.md)
-- [Registro de instalación](../INSTALLATION_REGISTRY.md)
-- [Desarrollo](../DEVELOPMENT.md)
+- [Transacciones de configuración](CONFIG_TRANSACTION.md)
+- [Registro de instalación](INSTALLATION_REGISTRY.md)
+- [Desarrollo](DEVELOPMENT.md)

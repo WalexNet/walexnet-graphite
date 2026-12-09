@@ -45,7 +45,7 @@ WalexNET Graphite reúne configuraciones del shell, herramientas de terminal, te
 
 Graphite dispone de adaptadores de gestión de paquetes para distribuciones basadas en Debian que utilizan APT y distribuciones basadas en Arch que utilizan Pacman. Los principales entornos de desarrollo y validación son Manjaro, Debian y MX Linux.
 
-Consulta [Compatibilidad](docs/COMPATIBILITY.md) para conocer la información específica de cada distribución y su estado de validación. La compatibilidad con un gestor de paquetes no implica que se hayan probado todas las distribuciones derivadas.
+Consulta [Compatibilidad](docs/es/COMPATIBILITY.md) para conocer la información específica de cada distribución y su estado de validación. La compatibilidad con un gestor de paquetes no implica que se hayan probado todas las distribuciones derivadas.
 
 ## Perfiles de instalación
 
@@ -141,7 +141,7 @@ El despliegue de configuraciones requiere confirmación interactiva explícita. 
 ./install.sh --profile workstation --modules desktop --dry-run
 ```
 
-Consulta [Instalación](docs/INSTALLATION.md) para conocer el procedimiento completo y [Desinstalación](docs/UNINSTALLATION.md) para las instrucciones de eliminación y restauración.
+Consulta [Instalación](docs/es/INSTALLATION.md) para conocer el procedimiento completo y [Desinstalación](docs/es/UNINSTALLATION.md) para las instrucciones de eliminación y restauración.
 
 ## Seguridad de las configuraciones
 
@@ -164,7 +164,7 @@ WalexNET Graphite se centra en la configuración de aplicaciones, la productivid
 
 Graphite no modifica servicios del sistema, parámetros del kernel, configuración de swap, opciones de arranque, reglas de firewall ni configuraciones del entorno de escritorio. DMS, Hyprland, KDE Plasma y XFCE quedan fuera del alcance de configuración del proyecto; el tema opcional de XFCE Terminal es una integración a nivel de aplicación.
 
-Consulta [Alcance del proyecto](docs/SCOPE.md).
+Consulta [Alcance del proyecto](docs/es/SCOPE.md).
 
 ## Estructura del proyecto
 
@@ -190,33 +190,33 @@ walexnet-graphite/
 
 ## Documentación
 
-Durante la preparación de la documentación bilingüe, estos enlaces apuntan a los documentos originales existentes. Se actualizarán a `docs/es/` conforme estén disponibles las traducciones completas.
+Consulta el [índice completo de documentación](docs/es/INDEX.md).
 
 ### Guías de usuario
 
-- [Instalación](docs/INSTALLATION.md)
-- [Compatibilidad](docs/COMPATIBILITY.md)
-- [Instalación de paquetes](docs/PACKAGE_INSTALLATION.md)
-- [Configuración local](docs/LOCAL_CONFIGURATION.md)
-- [Desinstalación](docs/UNINSTALLATION.md)
-- [Exportación de configuraciones](docs/CONFIG_EXPORT.md)
-- [Adopción de instalaciones históricas](docs/HISTORICAL_ADOPTION.md)
+- [Instalación](docs/es/INSTALLATION.md)
+- [Compatibilidad](docs/es/COMPATIBILITY.md)
+- [Instalación de paquetes](docs/es/PACKAGE_INSTALLATION.md)
+- [Configuración local](docs/es/LOCAL_CONFIGURATION.md)
+- [Desinstalación](docs/es/UNINSTALLATION.md)
+- [Exportación de configuraciones](docs/es/CONFIG_EXPORT.md)
+- [Adopción de instalaciones históricas](docs/es/HISTORICAL_ADOPTION.md)
 
 ### Arquitectura y desarrollo
 
-- [Alcance del proyecto](docs/SCOPE.md)
-- [Manifiesto de configuraciones](docs/CONFIG_MANIFEST.md)
-- [Validación previa de configuraciones](docs/CONFIG_PREFLIGHT.md)
-- [Acciones de instalación](docs/INSTALL_ACTIONS.md)
-- [Transacciones de configuración](docs/CONFIG_TRANSACTION.md)
-- [Registro de instalación](docs/INSTALLATION_REGISTRY.md)
-- [Pruebas de integración](docs/INTEGRATION_TESTING.md)
-- [Desarrollo](docs/DEVELOPMENT.md)
+- [Alcance del proyecto](docs/es/SCOPE.md)
+- [Manifiesto de configuraciones](docs/es/CONFIG_MANIFEST.md)
+- [Validación previa de configuraciones](docs/es/CONFIG_PREFLIGHT.md)
+- [Acciones de instalación](docs/es/INSTALL_ACTIONS.md)
+- [Transacciones de configuración](docs/es/CONFIG_TRANSACTION.md)
+- [Registro de instalación](docs/es/INSTALLATION_REGISTRY.md)
+- [Pruebas de integración](docs/es/INTEGRATION_TESTING.md)
+- [Desarrollo](docs/es/DEVELOPMENT.md)
 
 ### Versiones y licencias
 
-- [Historial de cambios](docs/CHANGELOG.md)
-- [Componentes de terceros](docs/THIRD_PARTY.md)
+- [Historial de cambios](docs/es/CHANGELOG.md)
+- [Componentes de terceros](docs/es/THIRD_PARTY.md)
 
 ## Estado de desarrollo
 
@@ -226,7 +226,7 @@ WalexNET Graphite 2.0.0 se encuentra actualmente en desarrollo (`2.0.0-dev`). La
 
 WalexNET Graphite se distribuye bajo la Licencia Pública General de GNU, versión 3.0 o posterior. Los componentes de terceros conservan sus respectivas licencias.
 
-Consulta [LICENSE](LICENSE) y [Componentes de terceros](docs/THIRD_PARTY.md).
+Consulta [LICENSE](LICENSE) y [Componentes de terceros](docs/es/THIRD_PARTY.md).
 
 ## Autor
 

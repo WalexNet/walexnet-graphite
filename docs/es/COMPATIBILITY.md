@@ -75,13 +75,13 @@ Graphite no modifica directamente:
 - Configuración de red o firewall.
 - Configuración de almacenamiento.
 
-La instalación de paquetes puede, sin embargo, provocar cambios en el sistema mediante scripts de mantenimiento de paquetes o actualizaciones. Consulta [Instalación de paquetes](PACKAGE_INSTALLATION.md) y [Alcance del proyecto](../SCOPE.md) (EN).
+La instalación de paquetes puede, sin embargo, provocar cambios en el sistema mediante scripts de mantenimiento de paquetes o actualizaciones. Consulta [Instalación de paquetes](PACKAGE_INSTALLATION.md) y [Alcance del proyecto](SCOPE.md).
 
 ## Validación de compatibilidad
 
 Una distribución solo debe considerarse validada después de superar las pruebas de planificación de dependencias, comprobaciones previas de configuración, instalación, verificación funcional, desinstalación y restauración.
 
-Los resultados de compatibilidad deben identificar la distribución y la versión probadas. Consulta [Pruebas de integración](../INTEGRATION_TESTING.md) (EN).
+Los resultados de compatibilidad deben identificar la distribución y la versión probadas. Consulta [Pruebas de integración](INTEGRATION_TESTING.md).
 
 ## Ejecutables instalados externamente
 

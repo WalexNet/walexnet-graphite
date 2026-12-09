@@ -35,3 +35,11 @@ bash -c 'set -e; for test in tests/test-*.sh; do bash "$test"; done'
 ```
 
 The integration test does not replace unit, sandbox or fault-injection coverage. Record the commit, distribution and version, results and any skipped checks. A passing suite is not proof of complete application compatibility or power-loss durability. See [compatibility](COMPATIBILITY.md) and [configuration transactions](CONFIG_TRANSACTION.md).
+
+## Documentation validation
+
+The documentation test requires Python 3 (standard library only). It checks EN/ES pairs, language selectors, code blocks and relative Markdown and HTML links following repository conventions. It does not verify translation quality, anchor fragments or external URLs.
+
+```bash
+bash tests/test-documentation.sh
+```

@@ -77,6 +77,6 @@ Las revisiones anteriores limitaban `uninstall_run` y `undo_uninstall_run` a un 
 ## Documentación relacionada
 
 - [Instalación](INSTALLATION.md)
-- [Registro de instalación](../INSTALLATION_REGISTRY.md)
-- [Transacciones de configuración](../CONFIG_TRANSACTION.md)
+- [Registro de instalación](INSTALLATION_REGISTRY.md)
+- [Transacciones de configuración](CONFIG_TRANSACTION.md)
 - [Adopción histórica](HISTORICAL_ADOPTION.md)

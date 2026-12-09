@@ -129,7 +129,7 @@ Revisa cada etapa antes de continuar. Las instalaciones sin escritorio gráfico 
 
 Los ajustes personales deben mantenerse separados de las configuraciones gestionadas por Graphite.
 
-Consulta [Configuración local](../LOCAL_CONFIGURATION.md) (en inglés por el momento).
+Consulta [Configuración local](LOCAL_CONFIGURATION.md).
 
 ## Desinstalación
 
@@ -158,13 +158,13 @@ La desinstalación requiere confirmación interactiva. También pueden seleccion
 ./uninstall.sh --modules editors --apply
 ```
 
-El ejemplo por módulos es una alternativa a la desinstalación completa. Consulta [Desinstalación](../UNINSTALLATION.md) para conocer el comportamiento del registro, la gestión de conflictos y los procedimientos de restauración (en inglés por el momento).
+El ejemplo por módulos es una alternativa a la desinstalación completa. Consulta [Desinstalación](UNINSTALLATION.md) para conocer el comportamiento del registro, la gestión de conflictos y los procedimientos de restauración.
 
 ## Documentación adicional
 
 - [Compatibilidad](COMPATIBILITY.md)
-- [Alcance del proyecto](../SCOPE.md) (EN)
+- [Alcance del proyecto](SCOPE.md)
 - [Instalación de paquetes](PACKAGE_INSTALLATION.md)
-- [Transacciones de configuración](../CONFIG_TRANSACTION.md) (EN)
-- [Registro de instalación](../INSTALLATION_REGISTRY.md) (EN)
-- [Adopción de instalaciones históricas](../HISTORICAL_ADOPTION.md) (EN)
+- [Transacciones de configuración](CONFIG_TRANSACTION.md)
+- [Registro de instalación](INSTALLATION_REGISTRY.md)
+- [Adopción de instalaciones históricas](HISTORICAL_ADOPTION.md)

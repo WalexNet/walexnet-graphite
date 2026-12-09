@@ -190,6 +190,8 @@ walexnet-graphite/
 
 ## Documentation
 
+See the [complete documentation index](docs/INDEX.md).
+
 ### User guides
 
 - [Installation](docs/INSTALLATION.md)
