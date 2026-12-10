@@ -17,7 +17,7 @@ source "$SCRIPT_DIR/lib/packages.sh"
 source "$SCRIPT_DIR/lib/profiles.sh"
 source "$SCRIPT_DIR/lib/modules.sh"
 source "$SCRIPT_DIR/lib/full.sh"
-for library in backup config manifest actions preflight transaction; do
+for library in backup config manifest actions preflight transaction compatibility; do
     source "$SCRIPT_DIR/lib/$library.sh"
 done
 
@@ -316,7 +316,7 @@ installation_plan() {
         if [[ "$GRAPHITE_PLAN_MODE" == --full-plan ]]; then
             log_info 'Full package preview only; no shell, fonts or configurations will be changed.'
         else
-            log_warning 'Development preview: fonts, login shell and command normalization are not yet managed by --full.'
+            log_warning 'Development preview: fonts and login shell are not yet managed by --full.'
             [[ -t 0 ]] || die "--full requires an interactive terminal."
         fi
     fi
@@ -373,10 +373,17 @@ installation_plan() {
             else
                 log_warning "Configuration files may be replaced. A snapshot will be retained. No packages will be installed."
             fi
+            if [[ "$GRAPHITE_PLAN_MODE" == --full ]]; then
+                section "Command compatibility plan"
+                compatibility_plan || die "Unsafe compatibility destination."
+            fi
             confirm "Apply configurations to $HOME?" || die "Cancelled."
             transaction_run "$selected" apply || die "Configuration deployment failed."
             if [[ "$GRAPHITE_PLAN_MODE" == --full ]]; then
-                log_success 'Package and configuration phases completed; full mode is still under development.'
+                section "Command compatibility"
+                confirm 'Create missing bat/fd compatibility links?' || die 'Compatibility phase cancelled; packages and configurations remain installed.'
+                compatibility_apply || die 'Compatibility phase failed; packages and configurations remain installed. Retry --full after resolving the error.'
+                log_success 'Package, configuration and compatibility phases completed; full mode is still under development.'
             fi
         else
             log_success "No files or packages changed."
