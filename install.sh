@@ -16,6 +16,7 @@ source "$SCRIPT_DIR/lib/detect.sh"
 source "$SCRIPT_DIR/lib/packages.sh"
 source "$SCRIPT_DIR/lib/profiles.sh"
 source "$SCRIPT_DIR/lib/modules.sh"
+source "$SCRIPT_DIR/lib/full.sh"
 for library in backup config manifest actions preflight transaction; do
     source "$SCRIPT_DIR/lib/$library.sh"
 done
@@ -55,6 +56,8 @@ Profiles and modules:
     --apply              Deploy configurations for installed applications
     --install-packages   Install missing required packages only
     --package-plan       Preview dependency installation without writing
+    --full-plan          Preview full-profile packages (excludes FPC and Lazarus)
+    --full               Install full-profile packages and configurations (development preview)
     --with-optional      Include available optional packages in either package mode
 
 Examples:
@@ -142,7 +145,7 @@ parse_arguments() {
                 shift
                 ;;
 
-            --dry-run|--sandbox|--apply|--install-packages|--package-plan)
+            --dry-run|--sandbox|--apply|--install-packages|--package-plan|--full-plan|--full)
                 [[ -z "$GRAPHITE_PLAN_MODE" || "$GRAPHITE_PLAN_MODE" == "$1" ]] ||
                     die "Choose only one execution mode."
                 GRAPHITE_PLAN_MODE="$1"
@@ -266,8 +269,16 @@ audit_packages() {
 installation_plan() {
     initialize_system
 
-    select_modules
     GRAPHITE_PLAN_MODE=${GRAPHITE_PLAN_MODE:---dry-run}
+    local GRAPHITE_EXCLUDE_LAZARUS=0
+    if [[ "$GRAPHITE_PLAN_MODE" == --full-plan || "$GRAPHITE_PLAN_MODE" == --full ]]; then
+        GRAPHITE_EXCLUDE_LAZARUS=1
+        full_prepare_selection || die "Invalid full installation profile or modules."
+    fi
+    select_modules
+    if [[ "$GRAPHITE_EXCLUDE_LAZARUS" == 1 ]]; then
+        PROFILE_MODULES=("${GRAPHITE_SELECTED_MODULES[@]}")
+    fi
 
     section "Installation plan"
 
@@ -300,9 +311,27 @@ installation_plan() {
 
     modules_collect "${GRAPHITE_SELECTED_MODULES[@]}"
 
-    modules_show_plan
+    if [[ "$GRAPHITE_EXCLUDE_LAZARUS" == 1 ]]; then
+        full_prepare_packages
+        if [[ "$GRAPHITE_PLAN_MODE" == --full-plan ]]; then
+            log_info 'Full package preview only; no shell, fonts or configurations will be changed.'
+        else
+            log_warning 'Development preview: fonts, login shell and command normalization are not yet managed by --full.'
+            [[ -t 0 ]] || die "--full requires an interactive terminal."
+        fi
+    fi
+    modules_show_plan || die "Package availability check failed."
 
     case "$GRAPHITE_PLAN_MODE" in
+        --full-plan)
+            section "Full dependency preview"
+            packages_dependency_phase 1 preview || die "Dependency preview failed."
+            return 0
+            ;;
+        --full)
+            section "Full dependency installation"
+            full_install_dependencies || die "Dependency phase failed or cancelled; configuration deployment not attempted."
+            ;;
         --package-plan|--install-packages)
             section "Dependency installation plan"
             local dependency_mode=preview
@@ -331,16 +360,24 @@ installation_plan() {
                 config_install_file "$src" "$dst" 644 || die "Vendor preflight failed."
             done <<< "$plan"
         fi
-        if [[ "$GRAPHITE_PLAN_MODE" == --apply ]]; then
+        if [[ "$GRAPHITE_PLAN_MODE" == --apply || "$GRAPHITE_PLAN_MODE" == --full ]]; then
             local logical package
             for logical in "${GRAPHITE_REQUIRED_PACKAGES[@]}"; do
                 package=$(package_resolve "$logical")
                 package_installed "$package" || die "Required package missing: $package (no packages installed by --apply)."
             done
             [[ -t 0 ]] || die "--apply requires an interactive terminal."
-            log_warning "Configuration files may be replaced. A snapshot will be retained. No packages will be installed."
+            if [[ "$GRAPHITE_PLAN_MODE" == --full ]]; then
+                log_warning 'Package installation is finished; package changes are not rolled back with configurations.'
+                log_warning 'Configuration files may be replaced. A snapshot will be retained.'
+            else
+                log_warning "Configuration files may be replaced. A snapshot will be retained. No packages will be installed."
+            fi
             confirm "Apply configurations to $HOME?" || die "Cancelled."
             transaction_run "$selected" apply || die "Configuration deployment failed."
+            if [[ "$GRAPHITE_PLAN_MODE" == --full ]]; then
+                log_success 'Package and configuration phases completed; full mode is still under development.'
+            fi
         else
             log_success "No files or packages changed."
         fi

@@ -32,7 +32,8 @@ manifest_plan() {
         for cmd in "${alternatives[@]}"; do
             if command -v "$cmd" >/dev/null 2>&1; then found=1; break; fi
         done
-        if [[ "$status" != ready ]]; then result="$status"
+        if [[ ${GRAPHITE_EXCLUDE_LAZARUS:-0} == 1 && "$component" == lazarus ]]; then result=excluded
+        elif [[ "$status" != ready ]]; then result="$status"
         elif [[ "$mod" == desktop && -z ${DISPLAY:-} && -z ${WAYLAND_DISPLAY:-} ]]; then result=no-desktop-session
         elif [[ "$found" == 0 ]]; then result=missing-command
         else result=candidate; fi

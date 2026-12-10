@@ -48,6 +48,13 @@ package_resolve() {
     local logical_name="$1"
 
     case "$logical_name" in
+        fd)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian) printf '%s\n' fd-find ;;
+                arch)   printf '%s\n' fd ;;
+            esac
+            ;;
+
         python)
             case "$GRAPHITE_PACKAGE_BACKEND" in
                 debian) printf '%s\n' "python3" ;;
