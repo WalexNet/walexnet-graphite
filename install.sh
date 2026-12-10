@@ -17,7 +17,7 @@ source "$SCRIPT_DIR/lib/packages.sh"
 source "$SCRIPT_DIR/lib/profiles.sh"
 source "$SCRIPT_DIR/lib/modules.sh"
 source "$SCRIPT_DIR/lib/full.sh"
-for library in backup config manifest actions preflight transaction compatibility fonts shell; do
+for library in backup config manifest actions preflight transaction compatibility fonts shell menu; do
     source "$SCRIPT_DIR/lib/$library.sh"
 done
 
@@ -57,10 +57,13 @@ Profiles and modules:
     --install-packages   Install missing required packages only
     --package-plan       Preview dependency installation without writing
     --full-plan          Preview full-profile packages (excludes FPC and Lazarus)
-    --full               Install full-profile packages and configurations (development preview)
+    --full               Install full-profile packages and configurations
+    --menu               Open the interactive installation menu
     --with-optional      Include available optional packages in either package mode
 
 Examples:
+    ./install.sh
+    ./install.sh --full
     ./install.sh --detect
     ./install.sh --packages
 
@@ -92,6 +95,10 @@ parse_arguments() {
 
             -v|--version)
                 GRAPHITE_ACTION="version"
+                ;;
+
+            --menu)
+                GRAPHITE_ACTION="menu"
                 ;;
 
             --detect)
@@ -377,21 +384,22 @@ installation_plan() {
                 section "Command compatibility plan"
                 compatibility_plan || die "Unsafe compatibility destination."
             fi
-            confirm "Apply configurations to $HOME?" || die "Cancelled."
+            confirm "$(menu_text "Apply configurations to $HOME?" "¿Aplicar configuraciones en $HOME?")" || die "Cancelled."
             transaction_run "$selected" apply || die "Configuration deployment failed."
             if [[ "$GRAPHITE_PLAN_MODE" == --full ]]; then
                 section "Command compatibility"
-                confirm 'Create missing bat/fd compatibility links?' || die 'Compatibility phase cancelled; packages and configurations remain installed.'
+                confirm "$(menu_text 'Create missing bat/fd compatibility links?' '¿Crear enlaces de compatibilidad bat/fd que falten?')" || die 'Compatibility phase cancelled; packages and configurations remain installed.'
                 compatibility_apply || die 'Compatibility phase failed; packages and configurations remain installed. Retry --full after resolving the error.'
                 section "Fonts and login shell"
                 if [[ "$GRAPHITE_SELECTED_PROFILE" != server ]]; then
-                    confirm 'Install a Nerd Font if needed?' || die 'Font phase cancelled.'
+                    confirm "$(menu_text 'Install a Nerd Font if needed?' '¿Instalar una Nerd Font si es necesario?')" || die 'Font phase cancelled.'
                     fonts_install || die 'Font phase failed; earlier phases remain installed.'
                 fi
                 full_verify_environment || die 'Environment verification failed; login shell unchanged.'
-                confirm 'Set Zsh as your login shell?' || die 'Shell phase cancelled.'
+                confirm "$(menu_text 'Set Zsh as your login shell?' '¿Establecer Zsh como shell de inicio?')" || die 'Shell phase cancelled.'
                 shell_install || die 'Login shell phase failed; earlier phases remain installed.'
-                log_success 'Full environment phases completed. Log out and back in.'
+                full_completion_summary || die "Installation summary failed."
+                log_success "$(menu_text 'Full environment phases completed.' 'Instalación del entorno completada.')"
             fi
         else
             log_success "No files or packages changed."
@@ -400,9 +408,19 @@ installation_plan() {
 }
 
 main() {
-    parse_arguments "$@"
+    if (( $# == 0 )) && [[ -t 0 && -t 1 ]]; then
+        GRAPHITE_ACTION=menu
+    else
+        parse_arguments "$@"
+    fi
 
     case "$GRAPHITE_ACTION" in
+
+        menu)
+            require_non_root
+            [[ -t 0 && -t 1 ]] || die "Menu requires an interactive terminal."
+            menu_show
+            ;;
 
         help)
             show_help
