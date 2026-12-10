@@ -26,6 +26,14 @@ manifest_plan() {
         [[ ! ${seen[$dst]+present} ]] || { printf 'Duplicate destination: %s\n' "$dst" >&2; return 1; }
         seen[$dst]=1
         [[ ",$selected," == *",$mod,"* ]] || continue
+        # The profile marker is deployed only by an explicit full installation.
+        if [[ "$dst" == .config/zsh/graphite-profile ]]; then
+            [[ ${GRAPHITE_PLAN_MODE:-} == --full ]] || continue
+            case "${GRAPHITE_SELECTED_PROFILE:-}" in
+                workstation|lightweight|server) src="zsh/profiles/$GRAPHITE_SELECTED_PROFILE" ;;
+                *) return 1 ;;
+            esac
+        fi
         [[ -f "$GRAPHITE_ROOT/configs/$src" && ! -L "$GRAPHITE_ROOT/configs/$src" ]] || { printf 'Missing source: %s\n' "$src" >&2; return 1; }
         found=0
         IFS='|' read -r -a alternatives <<< "$cmds"

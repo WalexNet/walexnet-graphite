@@ -68,5 +68,9 @@ full_completion_summary() {
         printf '%s: %s\n' "$(menu_text 'Font' 'Fuente')" "${plan#*$'\t'}"
     fi
     menu_text 'Free Pascal and Lazarus: excluded.' 'Free Pascal y Lazarus: excluidos.'
-    menu_text 'Log out and log back in to use Zsh. Choose the installed Nerd Font in your terminal if icons are missing.' 'Cierra sesión y vuelve a entrar para utilizar Zsh. Selecciona la Nerd Font instalada en tu terminal si faltan iconos.'
+    printf '\n'
+    printf '%s\n' "$(menu_text 'IMPORTANT: log out of your desktop or SSH session completely and log back in to activate Zsh and its shortcuts.' 'IMPORTANTE: cierra completamente la sesión gráfica o SSH y vuelve a entrar para activar Zsh y sus atajos.')"
+    if [[ "$GRAPHITE_SELECTED_PROFILE" != server ]]; then
+        menu_text 'If icons are missing, select the font shown above in your terminal preferences.' 'Si faltan iconos, selecciona la fuente indicada arriba en las preferencias del terminal.'
+    fi
 }

@@ -238,7 +238,7 @@ audit_packages() {
     section "Package management"
 
     printf '%-24s %s\n' \
-        "Package manager:" "$GRAPHITE_PACKAGE_MANAGER" \
+        "$(menu_text 'Package manager:' 'Gestor de paquetes:')" "$GRAPHITE_PACKAGE_MANAGER" \
         "Package backend:" "$GRAPHITE_PACKAGE_BACKEND"
 
     section "Core packages"
@@ -287,16 +287,16 @@ installation_plan() {
         PROFILE_MODULES=("${GRAPHITE_SELECTED_MODULES[@]}")
     fi
 
-    section "Installation plan"
+    section "$(menu_text 'Installation plan' 'Plan de instalación')"
 
     printf '%-24s %s\n' \
-        "Mode:" "${GRAPHITE_PLAN_MODE#--}" \
-        "Distribution:" "$GRAPHITE_OS_NAME" \
-        "Package manager:" "$GRAPHITE_PACKAGE_MANAGER" \
-        "Detected profile:" "$GRAPHITE_PROFILE" \
-        "Selected profile:" "$GRAPHITE_SELECTED_PROFILE"
+        "$(menu_text 'Mode:' 'Modo:')" "${GRAPHITE_PLAN_MODE#--}" \
+        "$(menu_text 'Distribution:' 'Distribución:')" "$GRAPHITE_OS_NAME" \
+        "$(menu_text 'Package manager:' 'Gestor de paquetes:')" "$GRAPHITE_PACKAGE_MANAGER" \
+        "$(menu_text 'Detected profile:' 'Perfil detectado:')" "$GRAPHITE_PROFILE" \
+        "$(menu_text 'Selected profile:' 'Perfil seleccionado:')" "$GRAPHITE_SELECTED_PROFILE"
 
-    section "Selected modules"
+    section "$(menu_text 'Selected modules' 'Módulos seleccionados')"
 
     local module
 
@@ -331,16 +331,16 @@ installation_plan() {
 
     case "$GRAPHITE_PLAN_MODE" in
         --full-plan)
-            section "Full dependency preview"
+            section "$(menu_text 'Full dependency preview' 'Simulación de dependencias')"
             packages_dependency_phase 1 preview || die "Dependency preview failed."
             return 0
             ;;
         --full)
-            section "Full dependency installation"
+            section "$(menu_text 'Full dependency installation' 'Instalación de dependencias')"
             full_install_dependencies || die "Dependency phase failed or cancelled; configuration deployment not attempted."
             ;;
         --package-plan|--install-packages)
-            section "Dependency installation plan"
+            section "$(menu_text 'Dependency installation plan' 'Plan de instalación de dependencias')"
             local dependency_mode=preview
             [[ "$GRAPHITE_PLAN_MODE" != --install-packages ]] || dependency_mode=install
             packages_dependency_phase "$GRAPHITE_WITH_OPTIONAL" "$dependency_mode" || die "Dependency phase failed or cancelled."
@@ -350,13 +350,13 @@ installation_plan() {
 
     local selected
     selected=$(IFS=,; printf '%s' "${GRAPHITE_SELECTED_MODULES[*]}")
-    section "Configuration plan (currently installed applications)"
+    section "$(menu_text 'Configuration plan (currently installed applications)' 'Plan de configuración (aplicaciones instaladas)')"
     manifest_plan "$selected" || die "Configuration plan failed."
     if [[ "$GRAPHITE_PLAN_MODE" == --sandbox ]]; then
         section "Isolated configuration deployment"
         "$SCRIPT_DIR/scripts/test-deployment.sh" --modules "$selected" || die "Sandbox deployment failed."
     else
-        section "Configuration preflight"
+        section "$(menu_text 'Configuration preflight' 'Validación previa de configuración')"
         preflight_configs "$selected" || die "Configuration preflight failed."
         # Also validate both vendor destinations, which are not rows of manifest.tsv.
         local plan component src dst
@@ -381,16 +381,16 @@ installation_plan() {
                 log_warning "Configuration files may be replaced. A snapshot will be retained. No packages will be installed."
             fi
             if [[ "$GRAPHITE_PLAN_MODE" == --full ]]; then
-                section "Command compatibility plan"
+                section "$(menu_text 'Command compatibility plan' 'Plan de compatibilidad de comandos')"
                 compatibility_plan || die "Unsafe compatibility destination."
             fi
             confirm "$(menu_text "Apply configurations to $HOME?" "¿Aplicar configuraciones en $HOME?")" || die "Cancelled."
             transaction_run "$selected" apply || die "Configuration deployment failed."
             if [[ "$GRAPHITE_PLAN_MODE" == --full ]]; then
-                section "Command compatibility"
+                section "$(menu_text 'Command compatibility' 'Compatibilidad de comandos')"
                 confirm "$(menu_text 'Create missing bat/fd compatibility links?' '¿Crear enlaces de compatibilidad bat/fd que falten?')" || die 'Compatibility phase cancelled; packages and configurations remain installed.'
                 compatibility_apply || die 'Compatibility phase failed; packages and configurations remain installed. Retry --full after resolving the error.'
-                section "Fonts and login shell"
+                section "$(menu_text 'Fonts and login shell' 'Fuentes y shell de inicio')"
                 if [[ "$GRAPHITE_SELECTED_PROFILE" != server ]]; then
                     confirm "$(menu_text 'Install a Nerd Font if needed?' '¿Instalar una Nerd Font si es necesario?')" || die 'Font phase cancelled.'
                     fonts_install || die 'Font phase failed; earlier phases remain installed.'
