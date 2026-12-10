@@ -29,6 +29,9 @@ full_prepare_packages() {
     done
     GRAPHITE_REQUIRED_PACKAGES=("${required[@]}")
     GRAPHITE_OPTIONAL_PACKAGES=("${optional[@]}" fd)
+    if [[ ${GRAPHITE_SELECTED_PROFILE:-server} != server ]]; then
+        GRAPHITE_REQUIRED_PACKAGES+=(fontconfig xz-utils)
+    fi
     modules_deduplicate
 }
 
@@ -41,3 +44,18 @@ full_install_dependencies() {
         package_installed "$package" || { log_error "Required package not installed: $package"; return 1; }
     done
 }
+
+# Verify key executable availability, including aliases implemented as links.
+full_verify_environment() (
+    export PATH="$HOME/.local/bin:$PATH"
+    local cmd failed=0
+    for cmd in zsh starship fastfetch eza bat fd fzf zoxide vim micro; do
+        if type -P "$cmd" >/dev/null; then log_success "Available: $cmd"; else log_error "Missing executable: $cmd"; failed=1; fi
+    done
+    if [[ "$GRAPHITE_SELECTED_PROFILE" != server ]]; then
+        local plan
+        plan=$(fonts_plan) || return 1
+        [[ "$plan" == existing$'\t'* ]] || failed=1
+    fi
+    (( failed == 0 ))
+)

@@ -48,6 +48,12 @@ package_resolve() {
     local logical_name="$1"
 
     case "$logical_name" in
+        xz-utils)
+            case "$GRAPHITE_PACKAGE_BACKEND" in
+                debian) printf '%s\n' xz-utils ;;
+                arch) printf '%s\n' xz ;;
+            esac
+            ;;
         fd)
             case "$GRAPHITE_PACKAGE_BACKEND" in
                 debian) printf '%s\n' fd-find ;;

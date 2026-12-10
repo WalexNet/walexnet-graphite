@@ -17,7 +17,7 @@ source "$SCRIPT_DIR/lib/packages.sh"
 source "$SCRIPT_DIR/lib/profiles.sh"
 source "$SCRIPT_DIR/lib/modules.sh"
 source "$SCRIPT_DIR/lib/full.sh"
-for library in backup config manifest actions preflight transaction compatibility; do
+for library in backup config manifest actions preflight transaction compatibility fonts shell; do
     source "$SCRIPT_DIR/lib/$library.sh"
 done
 
@@ -316,7 +316,7 @@ installation_plan() {
         if [[ "$GRAPHITE_PLAN_MODE" == --full-plan ]]; then
             log_info 'Full package preview only; no shell, fonts or configurations will be changed.'
         else
-            log_warning 'Development preview: fonts and login shell are not yet managed by --full.'
+            log_info 'Full mode includes user fonts (desktop profiles) and login shell setup.'
             [[ -t 0 ]] || die "--full requires an interactive terminal."
         fi
     fi
@@ -383,7 +383,15 @@ installation_plan() {
                 section "Command compatibility"
                 confirm 'Create missing bat/fd compatibility links?' || die 'Compatibility phase cancelled; packages and configurations remain installed.'
                 compatibility_apply || die 'Compatibility phase failed; packages and configurations remain installed. Retry --full after resolving the error.'
-                log_success 'Package, configuration and compatibility phases completed; full mode is still under development.'
+                section "Fonts and login shell"
+                if [[ "$GRAPHITE_SELECTED_PROFILE" != server ]]; then
+                    confirm 'Install a Nerd Font if needed?' || die 'Font phase cancelled.'
+                    fonts_install || die 'Font phase failed; earlier phases remain installed.'
+                fi
+                full_verify_environment || die 'Environment verification failed; login shell unchanged.'
+                confirm 'Set Zsh as your login shell?' || die 'Shell phase cancelled.'
+                shell_install || die 'Login shell phase failed; earlier phases remain installed.'
+                log_success 'Full environment phases completed. Log out and back in.'
             fi
         else
             log_success "No files or packages changed."

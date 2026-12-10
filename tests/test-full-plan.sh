@@ -28,6 +28,12 @@ for backend in debian arch; do
         for item in fpc lazarus; do
             if contains "$item" "${all[@]}"; then die "Unexpected $item"; fi
         done
+        if [[ "$profile" == server ]]; then
+            ! contains fontconfig "${all[@]}" || die "Unexpected fontconfig"
+        else
+            contains fontconfig "${GRAPHITE_REQUIRED_PACKAGES[@]}" || die "Missing fontconfig"
+            contains xz-utils "${GRAPHITE_REQUIRED_PACKAGES[@]}" || die "Missing xz-utils"
+        fi
         case "$profile" in
             workstation) contains kitty "${all[@]}"; contains geany "${all[@]}" ;;
             lightweight) contains xfce4-terminal "${all[@]}"; contains geany "${all[@]}" ;;

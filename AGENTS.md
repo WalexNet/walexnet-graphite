@@ -4,7 +4,7 @@
 
 ## Scope and invariants
 
-Read [project scope](docs/SCOPE.md) before changing behavior. Graphite manages application configurations and explicitly requested dependencies, not system optimization. Never automate service, kernel, swap, firewall, desktop or compositor changes. Run as a regular user; elevated privileges are restricted to explicit package-manager operations. Planning is the default; deployment and uninstallation require explicit confirmation. Keep package operations separate from configuration transactions.
+Read [project scope](docs/SCOPE.md) before changing behavior. Graphite manages application configurations and explicitly requested dependencies, not system optimization. Never automate service, kernel, swap, firewall, desktop or compositor changes. Run as a regular user; elevated privileges are restricted to explicit package-manager operations. Planning is the default; deployment and uninstallation require explicit confirmation. Keep package operations separate from configuration transactions. Full installation may also install user-local fonts and change the current user’s login shell through explicitly confirmed, unprivileged chsh. Keep these operations separately recorded; do not imply configuration rollback reverses them.
 
 ## Architecture
 

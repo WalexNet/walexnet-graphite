@@ -5,11 +5,12 @@ ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 for lib in common backup fonts; do source "$ROOT/lib/$lib.sh"; done
 T=$(mktemp -d)
 trap 'rm -rf -- "$T"' EXIT
-export HOME="$T/home" XDG_DATA_HOME="$T/home/.local/share"
+export HOME="$T/home" XDG_DATA_HOME="$T/home/.local/share" XDG_STATE_HOME="$T/state"
 mkdir -p "$HOME" "$T/source"
 # Test only the isolated installer logic, not the live download or font parser.
 require_non_root() { :; }
 require_command() { :; }
+transaction_check_pending() { :; }
 base="$HOME/.local/share/fonts"
 dest="$base/walexnet-graphite-jetbrainsmono-3.4.0"
 fonts_plan() {
@@ -33,4 +34,11 @@ fonts_install
 [[ $(find "$dest" -maxdepth 1 -type f | wc -l) == 6 ]]
 fonts_install
 [[ $(find "$base" -mindepth 1 -maxdepth 1 | wc -l) == 1 ]]
-printf '[ OK ] Font installation tests passed.\n'
+[[ -n $(fonts_status) ]]
+printf 'modified' >> "$dest/OFL.txt"
+if fonts_remove; then exit 1; fi
+[[ -f "$dest/OFL.txt" ]]
+cp "$T/source/OFL.txt" "$dest/OFL.txt"
+fonts_remove
+[[ ! -e "$dest" && -z $(fonts_status) ]]
+printf '[ OK ] Font installation and removal tests passed.\n'

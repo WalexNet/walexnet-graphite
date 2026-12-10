@@ -4,7 +4,7 @@
 
 ## Alcance e invariantes
 
-Consulta el [alcance del proyecto](docs/es/SCOPE.md) antes de modificar el comportamiento. Graphite gestiona configuraciones de aplicaciones y dependencias solicitadas explícitamente, no la optimización del sistema. Nunca automatices cambios de servicios, kernel, swap, firewall, escritorio o compositor. Ejecuta como usuario sin privilegios; la elevación se limita a operaciones explícitas del gestor de paquetes. La planificación es el modo predeterminado; el despliegue y la desinstalación requieren confirmación explícita. Separa las operaciones de paquetes de las transacciones de configuración.
+Consulta el [alcance del proyecto](docs/es/SCOPE.md) antes de modificar el comportamiento. Graphite gestiona configuraciones de aplicaciones y dependencias solicitadas explícitamente, no la optimización del sistema. Nunca automatices cambios de servicios, kernel, swap, firewall, escritorio o compositor. Ejecuta como usuario sin privilegios; la elevación se limita a operaciones explícitas del gestor de paquetes. La planificación es el modo predeterminado; el despliegue y la desinstalación requieren confirmación explícita. Separa las operaciones de paquetes de las transacciones de configuración. La instalación completa también puede instalar fuentes locales del usuario y cambiar su shell de inicio mediante chsh sin privilegios y con confirmación explícita. Registra estas operaciones por separado; la reversión de configuraciones no las revierte.
 
 ## Arquitectura
 

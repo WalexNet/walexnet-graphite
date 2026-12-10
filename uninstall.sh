@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-for lib in common backup transaction uninstall compatibility; do source "$ROOT/lib/$lib.sh"; done
+for lib in common backup transaction uninstall compatibility fonts shell; do source "$ROOT/lib/$lib.sh"; done
 require_non_root
 selected=core,terminal,editors,desktop
 mode=''
@@ -26,6 +26,22 @@ if [[ "$mode" == --apply ]]; then
             compatibility_remove || die 'Configuration uninstall completed; compatibility link removal failed.'
         fi
     fi
+    if [[ ",$selected," == *,terminal,* ]]; then
+        report=$(shell_status) || die 'Login shell status failed.'
+        if [[ -n "$report" ]]; then
+            printf '%s\n' "$report"
+            confirm 'Restore original login shell?' || die 'Login shell retained.'
+            shell_remove || die 'Login shell restoration failed.'
+        fi
+    fi
+    if [[ ",$selected," == *,desktop,* ]]; then
+        report=$(fonts_status) || die 'Font status failed.'
+        if [[ -n "$report" ]]; then
+            printf '%s\n' "$report"
+            confirm 'Remove Graphite-managed font bundle?' || die 'Font bundle retained.'
+            fonts_remove || die 'Font removal failed.'
+        fi
+    fi
     exit 0
 fi
 backup_init_state || die 'Unsafe state.'
@@ -41,3 +57,6 @@ if [[ ",$selected," == *,core,* ]]; then
         printf '\nCompatibility links (separate operation):\n%s\n' "$report"
     fi
 fi
+
+if [[ ",$selected," == *,terminal,* ]]; then shell_status || die 'Login shell status failed.'; fi
+if [[ ",$selected," == *,desktop,* ]]; then fonts_status || die 'Font status failed.'; fi
