@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
+# This test asserts the English human-readable report.
+export GRAPHITE_LANG=en
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$ROOT/lib/common.sh"
 source "$ROOT/lib/packages.sh"

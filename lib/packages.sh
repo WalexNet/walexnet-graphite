@@ -146,7 +146,7 @@ package_report() {
     local status
 
     printf '%-24s %-26s %-16s %s\n' \
-        "COMPONENT" "PACKAGE" "STATUS" "VERSION / PATH"
+        "$(menu_text 'COMPONENT' 'COMPONENTE')" "$(menu_text 'PACKAGE' 'PAQUETE')" "$(menu_text 'STATUS' 'ESTADO')" "$(menu_text 'VERSION / PATH' 'VERSIÓN / RUTA')"
 
     printf '%s\n' \
         '--------------------------------------------------------------------------'
@@ -159,21 +159,21 @@ package_report() {
 
         if package_installed "$package"; then
 
-            status="installed"
+            status=$(menu_text installed 'instalado')
             version="$(package_version "$package")"
 
         elif package_external "$logical_name"; then
 
-            status="external"
+            status=$(menu_text external 'externo')
             version="$(type -P "$logical_name")"
 
         elif package_available "$package"; then
 
-            status="available"
+            status=$(menu_text available 'disponible')
 
         else
 
-            status="unavailable"
+            status=$(menu_text unavailable 'no disponible')
 
         fi
 
@@ -250,10 +250,10 @@ packages_install() {
     fi
 
     if [[ "$GRAPHITE_PACKAGE_BACKEND" == "arch" ]]; then
-        log_warning "A full system upgrade may be performed."
+        log_warning "$(menu_text 'A full system upgrade may be performed.' 'Puede realizarse una actualización completa del sistema.')"
     fi
 
-    confirm "Continue with package installation?" ||
+    confirm "$(menu_text 'Continue with package installation?' '¿Continuar con la instalación de paquetes?')" ||
         return 1
 
     "${GRAPHITE_PACKAGE_BACKEND}_package_install" \
@@ -308,8 +308,8 @@ packages_dependency_phase() (
     done
     log_info "Packages explicitly requested: ${missing[*]}"
     if [[ "$GRAPHITE_PACKAGE_BACKEND" == arch ]]; then
-        log_warning 'Pacman preview uses current local sync databases; it is not a full upgrade simulation.'
-        log_warning 'Actual installation uses pacman -Syu --needed (full system upgrade possible).'
+        log_warning "$(menu_text 'Pacman preview uses current local sync databases; it is not a full upgrade simulation.' 'La simulación de Pacman usa las bases locales; no simula toda la actualización.')"
+        log_warning "$(menu_text 'Actual installation uses pacman -Syu --needed (full system upgrade possible).' 'La instalación usa pacman -Syu --needed (puede actualizar todo el sistema).')"
     fi
     "${GRAPHITE_PACKAGE_BACKEND}_package_simulate" "${missing[@]}" || return 1
     case "$mode" in
@@ -320,8 +320,8 @@ packages_dependency_phase() (
     [[ -t 0 ]] || { log_error 'Package installation requires an interactive terminal.'; return 1; }
     require_non_root
     require_command sudo
-    log_warning 'Package changes are not covered by Graphite configuration snapshots or rollback.'
-    confirm 'Install the listed packages (and package-manager dependencies/updates)?' || return 1
+    log_warning "$(menu_text 'Package changes are not covered by Graphite configuration snapshots or rollback.' 'Los cambios de paquetes no están cubiertos por las copias ni la reversión de configuraciones de Graphite.')"
+    confirm "$(menu_text 'Install the listed packages (and package-manager dependencies/updates)?' '¿Instalar los paquetes indicados y sus dependencias o actualizaciones?')" || return 1
     GRAPHITE_DRY_RUN=0
     if ! "${GRAPHITE_PACKAGE_BACKEND}_package_install" "${missing[@]}"; then
         log_error 'Package manager failed; no configuration deployment was attempted.'

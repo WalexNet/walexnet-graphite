@@ -74,6 +74,23 @@ Modules can be selected independently or combined with an installation profile.
 
 Run all Graphite commands from the repository root as a regular user. Do not run the installer as root. Elevated privileges may be requested for explicit package installation through the distribution package manager.
 
+### Quick installation
+
+Run the interactive menu and choose desktop, lightweight or server. Options 4–6 preview dependencies, 7 shows status and 8 starts uninstallation. Confirm each requested change.
+
+```bash
+./install.sh
+```
+
+For direct use, preview first and then install:
+
+```bash
+./install.sh --profile workstation --full-plan
+./install.sh --profile workstation --full
+```
+
+Full mode includes available optional dependencies, excludes Free Pascal and Lazarus, deploys configurations, creates missing bat/fd compatibility links, installs or reuses a Nerd Font for desktop profiles and offers to set Zsh as the login shell. Close the entire graphical or SSH session and log back in. If symbols are missing, select the reported font in your terminal preferences. The menu follows the locale; `GRAPHITE_LANG=es` or `GRAPHITE_LANG=en` overrides it. Some diagnostics remain in English. See [installation](docs/INSTALLATION.md) for requirements and recovery boundaries.
+
 ### System detection
 
 ```bash
@@ -220,7 +237,7 @@ See the [complete documentation index](docs/INDEX.md).
 
 ## Development status
 
-WalexNET Graphite 2.0.0 is currently under development (`2.0.0`). Final distribution compatibility and installation lifecycle validation are in progress. The stable release has not yet been published.
+WalexNET Graphite 2.0.1 is in development; the VERSION file remains at 2.0.0 until release approval. A clean Debian 13 desktop installation and 29 regression scripts on Manjaro have been reported successful. Final uninstall and release validation remain pending.
 
 ## License
 

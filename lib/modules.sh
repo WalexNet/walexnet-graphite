@@ -172,20 +172,20 @@ modules_show_plan() {
     local required_unavailable=0
     local optional_unavailable=0
 
-    section "Required packages"
+    section "$(menu_text 'Required packages' 'Paquetes obligatorios')"
 
     if (( ${#GRAPHITE_REQUIRED_PACKAGES[@]} > 0 )); then
         package_report "${GRAPHITE_REQUIRED_PACKAGES[@]}"
     else
-        log_info "No required packages."
+        log_info "$(menu_text 'No required packages.' 'No hay paquetes obligatorios.')"
     fi
 
-    section "Optional packages"
+    section "$(menu_text 'Optional packages' 'Paquetes opcionales')"
 
     if (( ${#GRAPHITE_OPTIONAL_PACKAGES[@]} > 0 )); then
         package_report "${GRAPHITE_OPTIONAL_PACKAGES[@]}"
     else
-        log_info "No optional packages."
+        log_info "$(menu_text 'No optional packages.' 'No hay paquetes opcionales.')"
     fi
 
     for logical_name in "${GRAPHITE_REQUIRED_PACKAGES[@]}"; do
@@ -223,24 +223,24 @@ modules_show_plan() {
 
     done
 
-    section "Installation summary"
+    section "$(menu_text 'Installation summary' 'Resumen de instalación')"
 
     printf '%-30s %s\n' \
-        "Already installed:" "$installed" \
-        "External executables:" "$external" \
-        "Available for installation:" "$missing" \
-        "Unavailable required packages:" "$required_unavailable" \
-        "Unavailable optional packages:" "$optional_unavailable"
+        "$(menu_text 'Already installed:' 'Ya instalados:')" "$installed" \
+        "$(menu_text 'External executables:' 'Ejecutables externos:')" "$external" \
+        "$(menu_text 'Available for installation:' 'Disponibles para instalar:')" "$missing" \
+        "$(menu_text 'Unavailable required packages:' 'Obligatorios no disponibles:')" "$required_unavailable" \
+        "$(menu_text 'Unavailable optional packages:' 'Opcionales no disponibles:')" "$optional_unavailable"
 
     if (( optional_unavailable > 0 )); then
-        log_warning "Unavailable optional packages will be skipped."
+        log_warning "$(menu_text 'Unavailable optional packages will be skipped.' 'Se omitirán los paquetes opcionales no disponibles.')"
     fi
 
     if (( required_unavailable > 0 )); then
-        log_error "Required packages are unavailable."
+        log_error "$(menu_text 'Required packages are unavailable.' 'Hay paquetes obligatorios no disponibles.')"
         return 1
     fi
 
-    log_success "Package availability check completed."
-    log_info "No packages or configuration files were modified."
+    log_success "$(menu_text 'Package availability check completed.' 'Comprobación de paquetes completada.')"
+    log_info "$(menu_text 'No packages or configuration files were modified.' 'No se han modificado paquetes ni archivos de configuración.')"
 }

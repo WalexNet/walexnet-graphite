@@ -25,3 +25,17 @@ GRAPHITE_SELECTED_PROFILE=server
 report=$(GRAPHITE_LANG=en full_completion_summary)
 [[ "$report" == *'Fonts: skipped (server)'* ]]
 printf '[ OK ] Menu and summary tests passed.\n'
+
+source "$ROOT/lib/common.sh"
+source "$ROOT/lib/packages.sh"
+source "$ROOT/lib/modules.sh"
+GRAPHITE_PACKAGE_BACKEND=debian
+package_installed() { return 0; }
+package_version() { printf '1.0\n'; }
+GRAPHITE_REQUIRED_PACKAGES=(git)
+GRAPHITE_OPTIONAL_PACKAGES=()
+report=$(GRAPHITE_LANG=es modules_show_plan)
+[[ "$report" == *'Paquetes obligatorios'* && "$report" == *'instalado'* && "$report" == *'Resumen de instalación'* ]]
+report=$(GRAPHITE_LANG=en modules_show_plan)
+[[ "$report" == *'Required packages'* && "$report" == *'installed'* ]]
+printf '[ OK ] Bilingual package report tests passed.\n'

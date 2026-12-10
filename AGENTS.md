@@ -38,6 +38,8 @@ Read [project scope](docs/SCOPE.md) before changing behavior. Graphite manages a
 
 Public modules are `core`, `terminal`, `editors`, `development`, `networking` and `desktop`. Do not reintroduce `system` as a public module because it appears in a historical manifest validation. Review the full implementation before changing internal contracts.
 
+Additional libraries: `lib/full.sh` coordinates full-profile selection and dependency verification; `lib/compatibility.sh` owns command links; `lib/fonts.sh` owns the pinned font bundle; `lib/shell.sh` owns login-shell changes; `lib/language.sh` provides shared language selection; `lib/menu.sh` handles interactive choices and bilingual presentation. Keep their ownership records separate from configuration journals. The menu is read-only until an action is chosen and confirmed. Preserve explicit Starship preferences and profile markers. Never change global desktop font settings.
+
 ## Safety rules
 
 Preserve path validation, backup allowlists, ownership and permission checks, symbolic-link restrictions, transaction journals and locks. Never bypass preflight or write outside approved destinations. Capture originals before writing; preserve rollback and recovery behavior. Do not silently overwrite modified registered files, remove snapshots or rewrite registry history. Keep Bat cache reconciliation within the relevant transaction. Do not claim protection against external concurrent writes or power loss. Keep user-specific settings, editor state, credentials and exports out of Git. Do not broaden XDG support or external executable detection without explicit design and tests.

@@ -28,6 +28,10 @@ To uninstall the full registered selection:
 
 Public apply requires a non-root user, interactive stdin and stdout, the standard HOME-relative configuration layout, no sandbox marker and explicit confirmation under the exclusive lock. Any protected entry in the selected modules rejects the entire public uninstall. Choose a smaller selection or resolve the conflict manually. The preview is not a guarantee of success. The plan is rechecked after confirmation, and each file's installed hash and mode are checked immediately before applying it.
 
+## Additional full-installation resources
+
+After the configuration transaction, public uninstall separately offers to remove recorded compatibility links (core), restore the original login shell (terminal) and remove a recorded, unchanged Graphite font bundle (desktop). It retains preexisting resources. These steps have independent checks and confirmations. Declining or failing a later step does not undo the configuration uninstall; subsequent runs can address remaining resources. Packages remain installed. Undo-uninstall restores configurations only, not these separate resources. Log out and back in after restoring the login shell.
+
 ## Eligibility and actions
 
 Only the exact current ready manifest destinations and the two vendor files are eligible. Unregistered files are not included. Current content hash, mode and owner must match the registry expectations. Backup ancestry and original mode are checked; historical original bytes do not have a recorded hash.
@@ -39,7 +43,7 @@ Planning actions include:
 - `keep-modified`, `keep-missing`, `keep-conflict`, `keep-invalid-original`: protect files with changes, missing content, conflicts or invalid originals.
 - `defer-bat-cache`: defer Bat files when cache reconciliation cannot proceed.
 
-Only restore and remove actions are executed. Packages and directories are retained. The uninstall journal captures pre-uninstall files for rollback and interruption recovery. A `removed` record is replayed only for a completed uninstall transaction; it must match an active prior record and the captured file. Subsequent installs start a new ownership lifetime. Historical adoption excludes paths ever registered, including removed paths.
+Only restore and remove actions are executed in the configuration transaction. Packages and configuration directories are retained. The uninstall journal captures pre-uninstall files for rollback and interruption recovery. A `removed` record is replayed only for a completed uninstall transaction; it must match an active prior record and the captured file. Subsequent installs start a new ownership lifetime. Historical adoption excludes paths ever registered, including removed paths.
 
 ## Bat cache reconciliation
 
@@ -64,7 +68,7 @@ All destinations must still match the post-uninstall baseline (original bytes an
 
 Keep all snapshots. Generic `restore.sh --apply` is blocked if any committed registry journal exists, including when its active index is empty: legacy restores cannot yet reconcile registry history. Generic restoration also refuses uninstall and undo journals. Recovery of unfinished transactions remains separate and uses the existing recovery script.
 
-Neither uninstall nor undo removes packages or directories. Power-loss durability, third-party concurrent writes and cryptographic proof of historical originals remain outside the guarantees. The advisory lock only coordinates Graphite operations.
+Neither uninstall nor undo removes packages or configuration directories. Separate font removal can remove the managed font bundle directory. Power-loss durability, third-party concurrent writes and cryptographic proof of historical originals remain outside the guarantees. The advisory lock only coordinates Graphite operations.
 
 ## Testing
 

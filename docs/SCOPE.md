@@ -22,6 +22,7 @@ The project targets Debian-based and Arch-based Linux distributions, including d
 - Configuration backups, restoration and recovery.
 - Adoption of existing Graphite installations.
 - Compatibility testing and technical documentation.
+- Explicit full installation, user-local managed fonts, command compatibility links and reversible login shell setup.
 
 ## Excluded functionality
 
@@ -30,7 +31,7 @@ WalexNET Graphite does not perform operating system optimization or general syst
 The following operations are explicitly outside the project scope:
 
 - Removal of orphaned or unused packages.
-- Removal of installed applications or fonts.
+- Removal of installed applications or fonts not owned by Graphite.
 - Enabling, disabling or masking system services.
 - Boot process optimization.
 - Kernel parameter modifications.
@@ -46,7 +47,7 @@ System-specific optimization procedures must remain independent of WalexNET Grap
 
 The installer must run as an unprivileged user. Elevated privileges may only be requested when explicitly installing application dependencies through the distribution package manager.
 
-Planning must remain the default execution mode.
+No-argument interactive execution opens a menu; planning and menu display do not authorize changes.
 
 Configuration changes must be explicitly requested, validated and recoverable.
 

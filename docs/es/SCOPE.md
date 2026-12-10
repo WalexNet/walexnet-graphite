@@ -22,6 +22,7 @@ Está destinado a distribuciones basadas en Debian y Arch, tanto estaciones de t
 - Copias de seguridad, restauración y recuperación de configuraciones.
 - Adopción de instalaciones existentes de Graphite.
 - Pruebas de compatibilidad y documentación técnica.
+- Instalación completa explícita, fuentes locales gestionadas, enlaces de compatibilidad y configuración reversible de la shell de inicio.
 
 ## Funcionalidades excluidas
 
@@ -30,7 +31,7 @@ WalexNET Graphite no optimiza el sistema operativo ni realiza mantenimiento gene
 Las siguientes operaciones quedan expresamente fuera del alcance:
 
 - Eliminación de paquetes huérfanos o sin uso.
-- Eliminación de aplicaciones o fuentes instaladas.
+- Eliminación de aplicaciones o fuentes que no pertenezcan a Graphite.
 - Habilitación, deshabilitación o enmascaramiento de servicios del sistema.
 - Optimización del arranque.
 - Modificación de parámetros del kernel.
@@ -46,7 +47,7 @@ Los procedimientos de optimización específicos de cada sistema deben manteners
 
 El instalador debe ejecutarse como usuario sin privilegios. Solo se pueden solicitar privilegios elevados al instalar explícitamente dependencias mediante el gestor de paquetes de la distribución.
 
-La planificación debe ser el modo de ejecución predeterminado.
+La ejecución interactiva sin argumentos abre un menú; la planificación y el menú no autorizan cambios.
 
 Los cambios de configuración deben solicitarse explícitamente, validarse y ser recuperables.
 

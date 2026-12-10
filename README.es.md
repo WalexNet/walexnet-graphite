@@ -74,6 +74,23 @@ Los módulos pueden seleccionarse de forma independiente o combinarse con un per
 
 Ejecuta todos los comandos de Graphite desde la raíz del repositorio como usuario normal. No ejecutes el instalador como root. Se pueden solicitar privilegios elevados para la instalación explícita de paquetes mediante el gestor de paquetes de la distribución.
 
+### Instalación rápida
+
+Ejecuta el menú interactivo y elige escritorio, instalación ligera o servidor. Las opciones 4–6 simulan las dependencias, la 7 muestra el estado y la 8 inicia la desinstalación. Confirma cada cambio solicitado.
+
+```bash
+./install.sh
+```
+
+Para utilizar directamente la línea de comandos, simula primero e instala después:
+
+```bash
+./install.sh --profile workstation --full-plan
+./install.sh --profile workstation --full
+```
+
+El modo completo incluye dependencias opcionales disponibles, excluye Free Pascal y Lazarus, despliega configuraciones, crea los enlaces bat/fd que falten, instala o reutiliza una Nerd Font en perfiles gráficos y ofrece establecer Zsh como shell de inicio. Cierra completamente la sesión gráfica o SSH y vuelve a entrar. Si faltan símbolos, selecciona la fuente indicada en las preferencias del terminal. El menú sigue el idioma del sistema; `GRAPHITE_LANG=es` o `GRAPHITE_LANG=en` permite cambiarlo. Algunos diagnósticos siguen en inglés. Consulta [instalación](docs/es/INSTALLATION.md) para conocer los requisitos y límites de recuperación.
+
 ### Detección del sistema
 
 ```bash
@@ -220,7 +237,7 @@ Consulta el [índice completo de documentación](docs/es/INDEX.md).
 
 ## Estado de desarrollo
 
-WalexNET Graphite 2.0.0 se encuentra actualmente en desarrollo (`2.0.0`). La validación final de compatibilidad con distribuciones y del ciclo de instalación está en curso. La versión estable todavía no se ha publicado.
+WalexNET Graphite 2.0.1 está en desarrollo; VERSION permanece en 2.0.0 hasta autorizar la publicación. Se han completado una instalación limpia de escritorio en Debian 13 y 29 scripts de regresión en Manjaro. Quedan pendientes la validación final de desinstalación y publicación.
 
 ## Licencia
 

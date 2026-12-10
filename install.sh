@@ -313,7 +313,7 @@ installation_plan() {
     fi
 
     if [[ "$GRAPHITE_DMS" != "not-detected" ]]; then
-        log_info "DMS configuration is protected."
+        log_info "$(menu_text 'DMS configuration is protected.' 'La configuración de DMS está protegida.')"
     fi
 
     modules_collect "${GRAPHITE_SELECTED_MODULES[@]}"
@@ -321,9 +321,9 @@ installation_plan() {
     if [[ "$GRAPHITE_EXCLUDE_LAZARUS" == 1 ]]; then
         full_prepare_packages
         if [[ "$GRAPHITE_PLAN_MODE" == --full-plan ]]; then
-            log_info 'Full package preview only; no shell, fonts or configurations will be changed.'
+            log_info "$(menu_text 'Full package preview only; no shell, fonts or configurations will be changed.' 'Solo se simulan paquetes; no se cambiarán la shell, las fuentes ni las configuraciones.')"
         else
-            log_info 'Full mode includes user fonts (desktop profiles) and login shell setup.'
+            log_info "$(menu_text 'Full mode includes user fonts (desktop profiles) and login shell setup.' 'El modo completo incluye fuentes del usuario (perfiles gráficos) y configuración de la shell de inicio.')"
             [[ -t 0 ]] || die "--full requires an interactive terminal."
         fi
     fi
