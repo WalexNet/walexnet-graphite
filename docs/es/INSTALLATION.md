@@ -134,6 +134,17 @@ Revisa el plan antes de aplicarlo:
 
 Graphite no modifica entornos de escritorio ni compositores. Instala por separado las dependencias que falten, si es necesario.
 
+### Tema de Kate
+
+Instala Kate por separado si no está disponible. Con una sesión gráfica, revisa el plan del módulo desktop y confirma el despliegue solo si todos los cambios son adecuados:
+
+```bash
+./install.sh --profile workstation --modules desktop --dry-run
+./install.sh --profile workstation --modules desktop --apply
+```
+
+El tema se guarda en `~/.local/share/org.kde.syntax-highlighting/themes/walexnet-graphite.theme`. Selecciona WalexNET Graphite en los ajustes de temas de color de Kate. Reinicia Kate si no aparece. Graphite no cambia `katerc`, los complementos ni el tema activo. Un archivo idéntico no gestionado se conserva sin asumir su propiedad; la adopción histórica exige procedencia válida.
+
 ## Instalación en servidores
 
 ```bash

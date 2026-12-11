@@ -26,6 +26,14 @@ Public transactional uninstall and undo are now documented as available. The sep
 ./tests/test-uninstall-cli.sh
 ```
 
+## Kate integration test
+
+```bash
+bash tests/test-kate.sh
+```
+
+Uses the real theme and manifest entry, isolated HOME and simulated Kate detection. Covers X11, Wayland, missing graphical session or executable; path authorization, symlinks, preflight and XDG roots; installation, permissions, idempotence, registry, backups, export, uninstall, restoration, historical adoption and preservation of personal modifications and other themes. It does not require Kate or validate graphical rendering.
+
 ## Complete regression suite
 
 Run each test independently as a regular user. From the repository root, the following Bash example stops at the first failing test:

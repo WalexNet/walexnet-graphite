@@ -2,7 +2,13 @@
 
 [English](../CHANGELOG.md) | **Español**
 
-## 2.0.1 — sin publicar
+## 2.1.0 — sin publicar
+
+- Tema WalexNET Graphite para Kate, gestionado por el módulo desktop sin instalar el editor ni activar el tema automáticamente.
+- Integración con manifiesto, copias, transacciones, registro, adopción histórica, exportación y desinstalación. Solo se autoriza el archivo del tema; las preferencias y otros temas permanecen intactos.
+- Nueva prueba `tests/test-kate.sh`: 30/30 scripts superados en Manjaro el 11 de diciembre de 2026, sin omisiones ni fallos. Validación en MX Linux y Debian Server pendiente.
+
+## 2.0.1 — 2026-12-11
 
 - Menú interactivo en español e inglés, instalación completa por perfil y simulación de paquetes.
 - Inclusión de dependencias opcionales disponibles; exclusión de Free Pascal y Lazarus en modo completo.

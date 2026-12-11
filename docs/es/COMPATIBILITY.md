@@ -8,7 +8,7 @@ WalexNET Graphite proporciona adaptadores de gestión de paquetes para distribuc
 
 | Distribución | Gestor de paquetes | Estado de validación |
 |---|---|---|
-| Manjaro | Pacman | Entorno de desarrollo; 29/29 scripts de regresión superados según el informe del 10 de diciembre de 2026 |
+| Manjaro | Pacman | 30/30 scripts de regresión superados el 11 de diciembre de 2026 |
 | Debian | APT | Instalación limpia de escritorio en Debian 13 comunicada como correcta; desinstalación final pendiente |
 | MX Linux | APT | Adaptaciones de compatibilidad implementadas; 19/19 pruebas de regresión superadas |
 | Arch Linux | Pacman | Adaptador compatible; validación pendiente |
@@ -17,7 +17,7 @@ WalexNET Graphite proporciona adaptadores de gestión de paquetes para distribuc
 | EndeavourOS | Pacman | Adaptador compatible; validación pendiente |
 | CachyOS | Pacman | Adaptador compatible; validación pendiente |
 
-Los resultados de regresión corresponden a versiones de desarrollo probadas del 8 al 10 de diciembre de 2026. No certifican todas las versiones de las distribuciones, configuraciones de hardware ni el ciclo completo de instalación. La validación final de la publicación sigue pendiente. Las versiones exactas de las distribuciones no figuran en estos resúmenes de regresión.
+Los resultados corresponden a versiones de desarrollo probadas del 8 al 11 de diciembre de 2026. No certifican todas las versiones, configuraciones de hardware ni el ciclo completo de instalación. La integración de Kate se ha probado en Manjaro; queda pendiente la validación en MX Linux y Debian Server. Las versiones exactas de las distribuciones no figuran en estos resúmenes.
 
 La detección de una distribución no garantiza que todos los paquetes obligatorios u opcionales estén disponibles en los repositorios configurados.
 
@@ -48,6 +48,10 @@ Kitty requiere hardware gráfico y controladores compatibles. XFCE Terminal ofre
 Las instalaciones sin escritorio gráfico no requieren un emulador de terminal gráfico.
 
 Graphite adapta la configuración de terminal a las aplicaciones disponibles en el sistema de destino.
+
+## Compatibilidad de Kate
+
+El tema requiere el módulo desktop, el ejecutable `kate` disponible, una sesión X11 o Wayland detectada y las rutas convencionales de HOME. Graphite no instala Kate automáticamente. La prueba simula la detección y no certifica la representación gráfica en todas las versiones de Kate o KDE Frameworks.
 
 ## Fuentes
 

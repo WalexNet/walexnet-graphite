@@ -26,6 +26,14 @@ La desinstalación transaccional pública y su reversión ya se documentan como 
 ./tests/test-uninstall-cli.sh
 ```
 
+## Prueba de integración de Kate
+
+```bash
+bash tests/test-kate.sh
+```
+
+Utiliza el tema y la entrada del manifiesto reales, HOME aislado y detección simulada de Kate. Comprueba X11, Wayland y ausencia de sesión gráfica o ejecutable; autorización de rutas, enlaces simbólicos, preflight y raíces XDG; instalación, permisos, idempotencia, registro, copias, exportación, desinstalación, restauración, adopción histórica y conservación de modificaciones personales y otros temas. No requiere instalar Kate ni valida su representación gráfica.
+
 ## Suite de regresión completa
 
 Ejecuta cada prueba de forma independiente como usuario sin privilegios. Desde la raíz del repositorio, este ejemplo en Bash se detiene ante la primera prueba fallida:

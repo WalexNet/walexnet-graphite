@@ -8,7 +8,7 @@ WalexNET Graphite provides package management backends for Debian-based and Arch
 
 | Distribution | Package backend | Validation status |
 |---|---|---|
-| Manjaro | Pacman | Development environment; 29/29 regression scripts reported passed on 10 December 2026 |
+| Manjaro | Pacman | 30/30 regression scripts passed on 11 December 2026 |
 | Debian | APT | Debian 13 desktop clean installation reported successful; final uninstall pending |
 | MX Linux | APT | Compatibility adaptations implemented; 19/19 regression tests passed |
 | Arch Linux | Pacman | Supported backend; validation pending |
@@ -17,7 +17,7 @@ WalexNET Graphite provides package management backends for Debian-based and Arch
 | EndeavourOS | Pacman | Supported backend; validation pending |
 | CachyOS | Pacman | Supported backend; validation pending |
 
-Regression results refer to development builds tested on 8–10 December 2026. They do not certify every distribution version, hardware configuration or complete installation lifecycle. Final release validation remains pending. The exact distribution versions are not recorded in these regression summaries.
+Results refer to development builds tested on 8–11 December 2026. They do not certify every distribution version, hardware configuration or complete installation lifecycle. Kate integration has been tested on Manjaro; MX Linux and Debian Server validation remains pending. Exact distribution versions are not recorded in these summaries.
 
 Distribution detection does not guarantee that all required or optional packages are available in the configured repositories.
 
@@ -48,6 +48,10 @@ Kitty requires compatible graphics hardware and drivers. XFCE Terminal provides 
 Headless installations do not require a graphical terminal emulator.
 
 Graphite adapts its terminal configuration to the applications available on the target system.
+
+## Kate compatibility
+
+The theme requires the desktop module, an available `kate` executable, a detected X11 or Wayland session and standard HOME-relative paths. Graphite does not install Kate automatically. The test simulates detection and does not certify rendering across all Kate or KDE Frameworks versions.
 
 ## Fonts
 

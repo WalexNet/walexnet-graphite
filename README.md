@@ -3,7 +3,7 @@
   <h1>WalexNET Graphite</h1>
   <p>A modular Linux configuration toolkit for terminal productivity and development environments.</p>
   <p><strong>English</strong> | <a href="README.es.md">Español</a></p>
-  <p><code>2.0.0</code> · <a href="LICENSE">GPL-3.0-or-later</a> · Debian / APT · Arch / Pacman</p>
+  <p><code>2.0.1</code> · <a href="LICENSE">GPL-3.0-or-later</a> · Debian / APT · Arch / Pacman</p>
 </div>
 
 WalexNET Graphite brings together shell configurations, terminal tools, editor themes and application color schemes in a portable, modular and recoverable installation system. Originally developed for a lightweight Linux workstation, it has evolved into an independent configuration toolkit for Debian-based and Arch-based distributions.
@@ -38,6 +38,7 @@ WalexNET Graphite brings together shell configurations, terminal tools, editor t
 | Micro | Editor configuration, keybindings and theme |
 | Vim | Editor configuration and color scheme |
 | Geany | Editor color scheme |
+| Kate | Color and syntax highlighting theme |
 | Lazarus | Source editor color scheme |
 | Conky | Manual and experimental configurations |
 
@@ -237,7 +238,7 @@ See the [complete documentation index](docs/INDEX.md).
 
 ## Development status
 
-WalexNET Graphite 2.0.1 is in development; the VERSION file remains at 2.0.0 until release approval. A clean Debian 13 desktop installation and 29 regression scripts on Manjaro have been reported successful. Final uninstall and release validation remain pending.
+WalexNET Graphite 2.0.1 is the stable release. Kate integration is being prepared for the unreleased 2.1.0 version. VERSION remains at 2.0.1. On 11 December 2026, 30/30 regression scripts passed on Manjaro without failures or skips. Validation of this integration on MX Linux and Debian Server remains pending.
 
 ## License
 

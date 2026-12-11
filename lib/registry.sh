@@ -6,7 +6,7 @@ registry_module() {
         bat) printf core;;
         zsh|starship|fastfetch) printf terminal;;
         micro|vim) printf editors;;
-        kitty|xfce-terminal|geany|lazarus) printf desktop;;
+        kitty|xfce-terminal|geany|kate|lazarus) printf desktop;;
         *) return 1;;
     esac
 }
