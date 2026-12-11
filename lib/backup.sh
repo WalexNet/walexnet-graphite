@@ -10,7 +10,8 @@ backup_path_allowed() {
         .config/kitty/*|.vim/colors/*|.config/geany/*|\
         .config/conky/*|.lazarus/*|\
         .config/bat/config|.config/bat/themes/walexnet-graphite.tmTheme|\
-        .local/share/xfce4/terminal/colorschemes/walexnet-graphite.theme) ;;
+        .local/share/xfce4/terminal/colorschemes/walexnet-graphite.theme|\
+        .local/share/org.kde.syntax-highlighting/themes/walexnet-graphite.theme) ;;
         *) return 1 ;;
     esac
     [[ "$1" =~ ^[a-zA-Z0-9._/-]+$ && "$1" != */ &&

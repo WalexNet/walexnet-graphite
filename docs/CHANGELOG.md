@@ -2,7 +2,13 @@
 
 **English** | [Español](es/CHANGELOG.md)
 
-## 2.0.1 — unreleased
+## 2.1.0 — 2026-12-11
+
+- WalexNET Graphite theme for Kate, managed by the desktop module without automatically installing the editor or activating the theme.
+- Manifest, backup, transaction, registry, historical adoption, export and uninstall integration. Only the theme file is authorized; preferences and other themes remain untouched.
+- New `tests/test-kate.sh` test. Validation of commit `ab2b712` (11 December 2026): 30/30 scripts on each environment, Manjaro (34 s), MX Linux (108 s) and Debian Server 13.8 (100 s); no failures or skips. Tests do not certify Kate graphical rendering.
+
+## 2.0.1 — 2026-12-11
 
 - Interactive English/Spanish installation menu and direct full-profile installation and package preview.
 - Available optional dependencies included; Free Pascal and Lazarus excluded in full mode.
@@ -10,7 +16,7 @@
 - Persistent Starship profile selection, improved completion notice and clock glyph U+F017.
 - Reported validation: 29/29 regression scripts on Manjaro and clean Debian 13 desktop installation; Zsh and fzf work after a new session. Final uninstall and release validation remain pending.
 
-## 2.0.0 — unreleased
+## 2.0.0 — 2026-12-09
 
 ### Added
 

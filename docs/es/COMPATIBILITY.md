@@ -8,16 +8,24 @@ WalexNET Graphite proporciona adaptadores de gestión de paquetes para distribuc
 
 | Distribución | Gestor de paquetes | Estado de validación |
 |---|---|---|
-| Manjaro | Pacman | Entorno de desarrollo; 29/29 scripts de regresión superados según el informe del 10 de diciembre de 2026 |
-| Debian | APT | Instalación limpia de escritorio en Debian 13 comunicada como correcta; desinstalación final pendiente |
-| MX Linux | APT | Adaptaciones de compatibilidad implementadas; 19/19 pruebas de regresión superadas |
+| Manjaro | Pacman | 30/30 scripts de regresión superados el 11 de diciembre de 2026 |
+| Debian | APT | Debian Server 13.8: 30/30 scripts superados; instalación limpia de escritorio Debian 13 comunicada anteriormente |
+| MX Linux | APT | 30/30 scripts de regresión superados el 11 de diciembre de 2026 |
 | Arch Linux | Pacman | Adaptador compatible; validación pendiente |
 | Ubuntu | APT | Adaptador compatible; validación pendiente |
 | Linux Mint | APT | Adaptador compatible; validación pendiente |
 | EndeavourOS | Pacman | Adaptador compatible; validación pendiente |
 | CachyOS | Pacman | Adaptador compatible; validación pendiente |
 
-Los resultados de regresión corresponden a versiones de desarrollo probadas del 8 al 10 de diciembre de 2026. No certifican todas las versiones de las distribuciones, configuraciones de hardware ni el ciclo completo de instalación. La validación final de la publicación sigue pendiente. Las versiones exactas de las distribuciones no figuran en estos resúmenes de regresión.
+Validación del commit de integración `ab2b712` el 11 de diciembre de 2026, con VERSION 2.0.1 y modo estricto. Los resultados no certifican todas las versiones, configuraciones de hardware ni el ciclo completo de instalación.
+
+| Entorno | Kernel | Scripts superados | Fallos | Omisiones | Duración |
+|---|---|---:|---:|---:|---:|
+| Manjaro (rolling) | `6.12.117-1-MANJARO` | 30/30 | 0 | 0 | 34 s |
+| MX Linux (versión no confirmada) | No confirmado | 30/30 | 0 | 0 | 108 s |
+| Debian Server 13.8 (Trixie) | `6.12.115+deb13.1-amd64` | 30/30 | 0 | 0 | 100 s |
+
+Las pruebas no certifican la representación gráfica de Kate ni sustituyen las pruebas de instalación real.
 
 La detección de una distribución no garantiza que todos los paquetes obligatorios u opcionales estén disponibles en los repositorios configurados.
 
@@ -48,6 +56,10 @@ Kitty requiere hardware gráfico y controladores compatibles. XFCE Terminal ofre
 Las instalaciones sin escritorio gráfico no requieren un emulador de terminal gráfico.
 
 Graphite adapta la configuración de terminal a las aplicaciones disponibles en el sistema de destino.
+
+## Compatibilidad de Kate
+
+El tema requiere el módulo desktop, el ejecutable `kate` disponible, una sesión X11 o Wayland detectada y las rutas convencionales de HOME. Graphite no instala Kate automáticamente. La prueba simula la detección y no certifica la representación gráfica en todas las versiones de Kate o KDE Frameworks.
 
 ## Fuentes
 
