@@ -9,15 +9,23 @@ WalexNET Graphite provides package management backends for Debian-based and Arch
 | Distribution | Package backend | Validation status |
 |---|---|---|
 | Manjaro | Pacman | 30/30 regression scripts passed on 11 December 2026 |
-| Debian | APT | Debian 13 desktop clean installation reported successful; final uninstall pending |
-| MX Linux | APT | Compatibility adaptations implemented; 19/19 regression tests passed |
+| Debian | APT | Debian Server 13.8: 30/30 scripts passed; earlier Debian 13 desktop clean installation reported successful |
+| MX Linux | APT | 30/30 regression scripts passed on 11 December 2026 |
 | Arch Linux | Pacman | Supported backend; validation pending |
 | Ubuntu | APT | Supported backend; validation pending |
 | Linux Mint | APT | Supported backend; validation pending |
 | EndeavourOS | Pacman | Supported backend; validation pending |
 | CachyOS | Pacman | Supported backend; validation pending |
 
-Results refer to development builds tested on 8–11 December 2026. They do not certify every distribution version, hardware configuration or complete installation lifecycle. Kate integration has been tested on Manjaro; MX Linux and Debian Server validation remains pending. Exact distribution versions are not recorded in these summaries.
+Validation of integration commit `ab2b712` on 11 December 2026, with VERSION 2.0.1 and strict mode. Results do not certify every distribution version, hardware configuration or complete installation lifecycle.
+
+| Environment | Kernel | Scripts passed | Failures | Skips | Duration |
+|---|---|---:|---:|---:|---:|
+| Manjaro (rolling) | `6.12.117-1-MANJARO` | 30/30 | 0 | 0 | 34 s |
+| MX Linux (version unconfirmed) | Unconfirmed | 30/30 | 0 | 0 | 108 s |
+| Debian Server 13.8 (Trixie) | `6.12.115+deb13.1-amd64` | 30/30 | 0 | 0 | 100 s |
+
+Tests do not certify Kate graphical rendering or replace real installation testing.
 
 Distribution detection does not guarantee that all required or optional packages are available in the configured repositories.
 

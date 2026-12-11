@@ -9,15 +9,23 @@ WalexNET Graphite proporciona adaptadores de gestión de paquetes para distribuc
 | Distribución | Gestor de paquetes | Estado de validación |
 |---|---|---|
 | Manjaro | Pacman | 30/30 scripts de regresión superados el 11 de diciembre de 2026 |
-| Debian | APT | Instalación limpia de escritorio en Debian 13 comunicada como correcta; desinstalación final pendiente |
-| MX Linux | APT | Adaptaciones de compatibilidad implementadas; 19/19 pruebas de regresión superadas |
+| Debian | APT | Debian Server 13.8: 30/30 scripts superados; instalación limpia de escritorio Debian 13 comunicada anteriormente |
+| MX Linux | APT | 30/30 scripts de regresión superados el 11 de diciembre de 2026 |
 | Arch Linux | Pacman | Adaptador compatible; validación pendiente |
 | Ubuntu | APT | Adaptador compatible; validación pendiente |
 | Linux Mint | APT | Adaptador compatible; validación pendiente |
 | EndeavourOS | Pacman | Adaptador compatible; validación pendiente |
 | CachyOS | Pacman | Adaptador compatible; validación pendiente |
 
-Los resultados corresponden a versiones de desarrollo probadas del 8 al 11 de diciembre de 2026. No certifican todas las versiones, configuraciones de hardware ni el ciclo completo de instalación. La integración de Kate se ha probado en Manjaro; queda pendiente la validación en MX Linux y Debian Server. Las versiones exactas de las distribuciones no figuran en estos resúmenes.
+Validación del commit de integración `ab2b712` el 11 de diciembre de 2026, con VERSION 2.0.1 y modo estricto. Los resultados no certifican todas las versiones, configuraciones de hardware ni el ciclo completo de instalación.
+
+| Entorno | Kernel | Scripts superados | Fallos | Omisiones | Duración |
+|---|---|---:|---:|---:|---:|
+| Manjaro (rolling) | `6.12.117-1-MANJARO` | 30/30 | 0 | 0 | 34 s |
+| MX Linux (versión no confirmada) | No confirmado | 30/30 | 0 | 0 | 108 s |
+| Debian Server 13.8 (Trixie) | `6.12.115+deb13.1-amd64` | 30/30 | 0 | 0 | 100 s |
+
+Las pruebas no certifican la representación gráfica de Kate ni sustituyen las pruebas de instalación real.
 
 La detección de una distribución no garantiza que todos los paquetes obligatorios u opcionales estén disponibles en los repositorios configurados.
 
