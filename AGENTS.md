@@ -4,7 +4,7 @@
 
 ## Scope and invariants
 
-Read [project scope](docs/SCOPE.md) before changing behavior. Graphite manages application configurations and explicitly requested dependencies, not system optimization. Never automate service, kernel, swap, firewall, desktop or compositor changes. Run as a regular user; elevated privileges are restricted to explicit package-manager operations. Planning is the default; deployment and uninstallation require explicit confirmation. Keep package operations separate from configuration transactions.
+Read [project scope](docs/SCOPE.md) before changing behavior. Graphite manages application configurations and explicitly requested dependencies, not system optimization. Never automate service, kernel, swap, firewall, desktop or compositor changes. Run as a regular user; elevated privileges are restricted to explicit package-manager operations. Planning is the default; deployment and uninstallation require explicit confirmation. Keep package operations separate from configuration transactions. Full installation may also install user-local fonts and change the current user’s login shell through explicitly confirmed, unprivileged chsh. Keep these operations separately recorded; do not imply configuration rollback reverses them.
 
 ## Architecture
 
@@ -37,6 +37,8 @@ Read [project scope](docs/SCOPE.md) before changing behavior. Graphite manages a
 | `lib/uninstall.sh` | Registry-based read-only uninstall planning and transactional uninstall. |
 
 Public modules are `core`, `terminal`, `editors`, `development`, `networking` and `desktop`. Do not reintroduce `system` as a public module because it appears in a historical manifest validation. Review the full implementation before changing internal contracts.
+
+Additional libraries: `lib/full.sh` coordinates full-profile selection and dependency verification; `lib/compatibility.sh` owns command links; `lib/fonts.sh` owns the pinned font bundle; `lib/shell.sh` owns login-shell changes; `lib/language.sh` provides shared language selection; `lib/menu.sh` handles interactive choices and bilingual presentation. Keep their ownership records separate from configuration journals. The menu is read-only until an action is chosen and confirmed. Preserve explicit Starship preferences and profile markers. Never change global desktop font settings.
 
 ## Safety rules
 

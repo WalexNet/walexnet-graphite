@@ -14,6 +14,26 @@ Se recomienda una Nerd Font compatible para representar correctamente los símbo
 
 Ejecuta los siguientes comandos desde la raíz del repositorio de Graphite. No ejecutes el instalador como root ni antepongas `sudo`.
 
+## Instalación completa
+
+Utiliza el menú interactivo o selecciona directamente un perfil. Ejecuta como usuario normal; necesitarás acceso a sudo si hay que instalar paquetes. Se necesita conexión a Internet para descargar paquetes o fuentes que falten.
+
+```bash
+./install.sh
+./install.sh --profile workstation --full-plan
+./install.sh --profile workstation --full
+```
+
+Son alternativas: el menú permite lanzar la misma simulación e instalación. La simulación completa cubre los paquetes, no todas las acciones posteriores de configuración. Los perfiles gráficos incluyen los módulos de redes y escritorio; el servidor incluye redes sin aplicaciones gráficas. Free Pascal y Lazarus quedan excluidos. Se solicitan los paquetes opcionales disponibles; la ausencia de paquetes obligatorios detiene la instalación y la ausencia de ejecutables principales puede detener la comprobación final. No se añaden repositorios externos automáticamente.
+
+Las fases son paquetes, despliegue transaccional, enlaces bat/fd, fuentes locales del usuario (no en servidores), verificación de ejecutables y shell de inicio. Cada fase que modifica el entorno requiere consentimiento cuando corresponde. Un fallo posterior no revierte fases ya completadas. Zsh puede requerir tu contraseña mediante chsh. Cierra toda la sesión gráfica o SSH y vuelve a entrar antes de probar los atajos. El perfil seleccionado se registra en `~/.config/zsh/graphite-profile`; las preferencias explícitas de Starship tienen prioridad.
+
+Fontconfig reutiliza una Nerd Font Mono compatible o instala JetBrainsMono Nerd Font Mono 3.4.0. Selecciona la familia indicada en tu terminal si es necesario; no se modifican las preferencias del escritorio. El menú sigue el idioma del sistema y admite `GRAPHITE_LANG=es` o `GRAPHITE_LANG=en`; algunos diagnósticos internos pueden permanecer en inglés.
+
+En Kitty, utiliza el archivo personal `~/.config/kitty/local.conf` (no gestionado por Graphite) para establecer `font_family` con la familia detectada. En XFCE Terminal, selecciona la familia en las preferencias del terminal. El esquema de colores suministrado no configura la fuente. No se modifican alias globales de fuentes ni preferencias del escritorio.
+
+Para consultar o eliminar archivos gestionados, consulta [desinstalación](UNINSTALLATION.md). Las secciones siguientes describen el procedimiento granular, no pasos obligatorios tras la instalación completa.
+
 ## Detección del sistema
 
 ```bash

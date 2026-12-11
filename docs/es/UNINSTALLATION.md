@@ -28,6 +28,10 @@ Para desinstalar toda la selección registrada:
 
 La aplicación pública requiere un usuario sin privilegios de root, entrada y salida estándar interactivas, la estructura de configuración habitual relativa a HOME, ausencia del marcador de sandbox y confirmación explícita bajo el bloqueo exclusivo. Cualquier entrada protegida en los módulos seleccionados impide toda la desinstalación pública. Selecciona menos módulos o resuelve el conflicto manualmente. La planificación no garantiza el éxito. El plan se comprueba de nuevo después de la confirmación y se verifican el hash y los permisos del archivo instalado inmediatamente antes de aplicar cada cambio.
 
+## Recursos adicionales de la instalación completa
+
+Tras la transacción de configuración, la desinstalación ofrece por separado retirar los enlaces de compatibilidad registrados (core), restaurar la shell de inicio original (terminal) y retirar el paquete de fuentes gestionado si permanece intacto (desktop). Conserva los recursos preexistentes. Estas fases tienen comprobaciones y confirmaciones independientes. Rechazar una fase posterior o sufrir un fallo no revierte la desinstalación de configuraciones; se pueden atender los recursos restantes en ejecuciones posteriores. Los paquetes permanecen instalados. La reversión de la desinstalación restaura únicamente configuraciones, no estos recursos independientes. Cierra la sesión y vuelve a entrar tras restaurar la shell.
+
 ## Requisitos de elegibilidad y acciones
 
 Solo pueden incluirse los destinos exactos del manifiesto actual marcados como `ready` y los dos archivos de terceros incluidos en el proyecto. Los archivos no registrados quedan excluidos. El hash del contenido actual, los permisos y el propietario deben coincidir con lo esperado en el registro. Se comprueba la procedencia de la copia de seguridad y los permisos originales; los bytes originales históricos no disponen de un hash registrado.
@@ -39,7 +43,7 @@ Las acciones de planificación incluyen:
 - `keep-modified`, `keep-missing`, `keep-conflict`, `keep-invalid-original`: proteger archivos modificados, ausentes, en conflicto o con originales no válidos.
 - `defer-bat-cache`: aplazar los archivos de Bat cuando no pueda conciliarse su caché.
 
-Solo se ejecutan las acciones de restauración y eliminación. Se conservan paquetes y directorios. El diario de desinstalación captura los archivos previos a la operación para permitir la reversión y la recuperación tras interrupciones. Un registro `removed` solo se reproduce si corresponde a una transacción de desinstalación completada; debe coincidir con un registro previo activo y con el archivo capturado. Las instalaciones posteriores inician un nuevo ciclo de gestión. La adopción histórica excluye cualquier ruta registrada anteriormente, incluidas las eliminadas.
+En la transacción de configuración solo se ejecutan las acciones de restauración y eliminación. Se conservan los paquetes y directorios de configuración. El diario de desinstalación captura los archivos previos a la operación para permitir la reversión y la recuperación tras interrupciones. Un registro `removed` solo se reproduce si corresponde a una transacción de desinstalación completada; debe coincidir con un registro previo activo y con el archivo capturado. Las instalaciones posteriores inician un nuevo ciclo de gestión. La adopción histórica excluye cualquier ruta registrada anteriormente, incluidas las eliminadas.
 
 ## Conciliación de la caché de Bat
 
@@ -64,7 +68,7 @@ Todos los destinos deben seguir coincidiendo con el estado posterior a la desins
 
 Conserva todas las instantáneas. El comando genérico `restore.sh --apply` está bloqueado si existe algún diario confirmado del registro, incluso cuando su índice activo está vacío: las restauraciones antiguas todavía no pueden conciliar el historial del registro. La restauración genérica también rechaza los diarios de desinstalación y reversión. La recuperación de transacciones incompletas es independiente y utiliza el script de recuperación existente.
 
-Ni la desinstalación ni su reversión eliminan paquetes o directorios. La durabilidad ante cortes de alimentación, las escrituras simultáneas de terceros y la prueba criptográfica de los originales históricos quedan fuera de las garantías. El bloqueo cooperativo solo coordina operaciones de Graphite.
+Ni la desinstalación ni su reversión eliminan paquetes o directorios de configuración. La retirada independiente de fuentes puede eliminar el directorio del paquete de fuentes gestionado. La durabilidad ante cortes de alimentación, las escrituras simultáneas de terceros y la prueba criptográfica de los originales históricos quedan fuera de las garantías. El bloqueo cooperativo solo coordina operaciones de Graphite.
 
 ## Pruebas
 

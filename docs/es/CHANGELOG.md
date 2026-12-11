@@ -2,6 +2,14 @@
 
 [English](../CHANGELOG.md) | **Español**
 
+## 2.0.1 — sin publicar
+
+- Menú interactivo en español e inglés, instalación completa por perfil y simulación de paquetes.
+- Inclusión de dependencias opcionales disponibles; exclusión de Free Pascal y Lazarus en modo completo.
+- Enlaces bat/fd gestionados, instalación local de Nerd Font con suma de verificación fija y configuración reversible de la shell de inicio.
+- Selección persistente del perfil de Starship, aviso final mejorado y glifo de reloj U+F017.
+- Validación comunicada: 29/29 scripts de regresión en Manjaro e instalación limpia de escritorio en Debian 13; Zsh y fzf funcionan tras iniciar una sesión nueva. Pendientes la desinstalación final y la publicación.
+
 ## 2.0.0 — sin publicar
 
 ### Añadido

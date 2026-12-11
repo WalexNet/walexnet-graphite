@@ -4,7 +4,7 @@
 
 ## Alcance e invariantes
 
-Consulta el [alcance del proyecto](docs/es/SCOPE.md) antes de modificar el comportamiento. Graphite gestiona configuraciones de aplicaciones y dependencias solicitadas explícitamente, no la optimización del sistema. Nunca automatices cambios de servicios, kernel, swap, firewall, escritorio o compositor. Ejecuta como usuario sin privilegios; la elevación se limita a operaciones explícitas del gestor de paquetes. La planificación es el modo predeterminado; el despliegue y la desinstalación requieren confirmación explícita. Separa las operaciones de paquetes de las transacciones de configuración.
+Consulta el [alcance del proyecto](docs/es/SCOPE.md) antes de modificar el comportamiento. Graphite gestiona configuraciones de aplicaciones y dependencias solicitadas explícitamente, no la optimización del sistema. Nunca automatices cambios de servicios, kernel, swap, firewall, escritorio o compositor. Ejecuta como usuario sin privilegios; la elevación se limita a operaciones explícitas del gestor de paquetes. La planificación es el modo predeterminado; el despliegue y la desinstalación requieren confirmación explícita. Separa las operaciones de paquetes de las transacciones de configuración. La instalación completa también puede instalar fuentes locales del usuario y cambiar su shell de inicio mediante chsh sin privilegios y con confirmación explícita. Registra estas operaciones por separado; la reversión de configuraciones no las revierte.
 
 ## Arquitectura
 
@@ -37,6 +37,8 @@ Consulta el [alcance del proyecto](docs/es/SCOPE.md) antes de modificar el compo
 | `lib/uninstall.sh` | Planificación de desinstalación de solo lectura basada en el registro y desinstalación transaccional. |
 
 Los módulos públicos son `core`, `terminal`, `editors`, `development`, `networking` y `desktop`. No reintroduzcas `system` como módulo público por aparecer en una validación histórica del manifiesto. Revisa la implementación completa antes de modificar contratos internos.
+
+Bibliotecas adicionales: `lib/full.sh` coordina la selección completa de perfil y la verificación de dependencias; `lib/compatibility.sh` gestiona enlaces de comandos; `lib/fonts.sh` gestiona el paquete de fuentes fijado; `lib/shell.sh` gestiona la shell de inicio; `lib/language.sh` proporciona la selección de idioma compartida; `lib/menu.sh` controla las opciones interactivas y la presentación bilingüe. Mantén sus registros de propiedad separados de los diarios de configuración. El menú es de solo lectura hasta elegir y confirmar una acción. Conserva las preferencias explícitas de Starship y los marcadores de perfil. No modifiques las fuentes globales del escritorio.
 
 ## Normas de seguridad
 

@@ -53,11 +53,11 @@ profiles_list() {
 }
 
 profile_show() {
-    section "Selected profile"
+    section "$(menu_text 'Selected profile' 'Perfil seleccionado')"
 
     printf '%-24s %s\n' \
-        "Profile:" "$PROFILE_NAME" \
-        "Description:" "$PROFILE_DESCRIPTION" \
-        "Modules:" "${PROFILE_MODULES[*]}" \
-        "Graphical terminal:" "$PROFILE_TERMINAL"
+        "$(menu_text 'Profile:' 'Perfil:')" "$PROFILE_NAME" \
+        "$(menu_text 'Description:' 'Descripción:')" "$PROFILE_DESCRIPTION" \
+        "$(menu_text 'Modules:' 'Módulos:')" "${PROFILE_MODULES[*]}" \
+        "$(menu_text 'Graphical terminal:' 'Terminal gráfico:')" "$PROFILE_TERMINAL"
 }

@@ -14,6 +14,26 @@ A compatible Nerd Font is recommended for correct rendering of terminal symbols 
 
 Run the following commands from the root of the Graphite repository. Do not run the installer as root or prefix it with `sudo`.
 
+## Complete installation
+
+Use the interactive menu or select a profile directly. Run as your normal user; sudo access is needed if packages must be installed. Internet access is needed for missing packages or a font download.
+
+```bash
+./install.sh
+./install.sh --profile workstation --full-plan
+./install.sh --profile workstation --full
+```
+
+These are alternatives: the menu can launch the same preview and installation. The full preview covers packages, not every subsequent configuration action. Desktop profiles include networking and desktop modules; the server includes networking without graphical applications. Free Pascal and Lazarus are excluded. Available optional packages are requested; missing required packages stop installation, and missing key executables can stop the final verification. No external repositories are added automatically.
+
+The phases are packages, transactional configuration deployment, bat/fd links, user-local fonts (not on servers), executable verification and login shell. Each modifying phase requires consent where applicable. A later failure does not roll back earlier completed phases. Zsh may request your password through chsh. Log out of the entire desktop or SSH session and log in again before testing shortcuts. The selected profile is recorded in `~/.config/zsh/graphite-profile`; explicit Starship preferences take precedence.
+
+Fontconfig reuses a compatible Nerd Font Mono or installs JetBrainsMono Nerd Font Mono 3.4.0. Select the reported family in your terminal if necessary; existing desktop preferences are not modified. Menu language follows the locale and can be overridden with `GRAPHITE_LANG=es` or `GRAPHITE_LANG=en`; low-level diagnostics may remain in English.
+
+For Kitty, use the personal `~/.config/kitty/local.conf` (not managed by Graphite) to set `font_family` to the detected family. In XFCE Terminal, select the family in the terminal preferences. The supplied XFCE color scheme does not set the font. No global font alias or desktop setting is changed.
+
+To inspect or remove managed files, see [uninstallation](UNINSTALLATION.md). The following sections describe the granular workflow rather than mandatory steps after full installation.
+
 ## System detection
 
 ```bash

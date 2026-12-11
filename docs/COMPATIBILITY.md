@@ -8,8 +8,8 @@ WalexNET Graphite provides package management backends for Debian-based and Arch
 
 | Distribution | Package backend | Validation status |
 |---|---|---|
-| Manjaro | Pacman | Development environment; 19/19 regression tests passed |
-| Debian | APT | Reference environment; final validation pending |
+| Manjaro | Pacman | Development environment; 29/29 regression scripts reported passed on 10 December 2026 |
+| Debian | APT | Debian 13 desktop clean installation reported successful; final uninstall pending |
 | MX Linux | APT | Compatibility adaptations implemented; 19/19 regression tests passed |
 | Arch Linux | Pacman | Supported backend; validation pending |
 | Ubuntu | APT | Supported backend; validation pending |
@@ -17,7 +17,7 @@ WalexNET Graphite provides package management backends for Debian-based and Arch
 | EndeavourOS | Pacman | Supported backend; validation pending |
 | CachyOS | Pacman | Supported backend; validation pending |
 
-Regression results refer to development builds of 2.0.0 tested on 8–9 December 2026. They do not certify every distribution version, hardware configuration or complete installation lifecycle. Final release validation remains pending. The exact distribution versions are not recorded in these regression summaries.
+Regression results refer to development builds tested on 8–10 December 2026. They do not certify every distribution version, hardware configuration or complete installation lifecycle. Final release validation remains pending. The exact distribution versions are not recorded in these regression summaries.
 
 Distribution detection does not guarantee that all required or optional packages are available in the configured repositories.
 

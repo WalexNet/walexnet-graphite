@@ -1,5 +1,6 @@
 # module	component	commands_any	source	destination	mode	status
 terminal	zsh	zsh	zsh/zshrc	.zshrc	644	ready
+terminal	zsh	zsh	zsh/profiles/workstation	.config/zsh/graphite-profile	644	ready
 terminal	zsh	zsh	zsh/exports.zsh	.config/zsh/exports.zsh	644	ready
 terminal	zsh	zsh	zsh/aliases.zsh	.config/zsh/aliases.zsh	644	ready
 terminal	zsh	zsh	zsh/functions.zsh	.config/zsh/functions.zsh	644	ready

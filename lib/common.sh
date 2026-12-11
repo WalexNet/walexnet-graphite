@@ -11,6 +11,8 @@ GRAPHITE_ROOT="$(
     pwd -P
 )"
 
+source "$GRAPHITE_ROOT/lib/language.sh"
+
 GRAPHITE_NAME="WalexNET Graphite"
 GRAPHITE_VERSION="$(cat "$GRAPHITE_ROOT/VERSION")"
 
@@ -107,7 +109,7 @@ run_root() {
 confirm() {
     local answer
 
-    read -r -p "$1 [y/N]: " answer || return 1
+    read -r -p "$1 $(menu_text '[y/N]' '[s/N]'): " answer || return 1
 
     case "$answer" in
         y|Y|yes|YES|s|S|si|SI|sí|Sí)

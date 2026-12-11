@@ -26,13 +26,22 @@ manifest_plan() {
         [[ ! ${seen[$dst]+present} ]] || { printf 'Duplicate destination: %s\n' "$dst" >&2; return 1; }
         seen[$dst]=1
         [[ ",$selected," == *",$mod,"* ]] || continue
+        # The profile marker is deployed only by an explicit full installation.
+        if [[ "$dst" == .config/zsh/graphite-profile ]]; then
+            [[ ${GRAPHITE_PLAN_MODE:-} == --full ]] || continue
+            case "${GRAPHITE_SELECTED_PROFILE:-}" in
+                workstation|lightweight|server) src="zsh/profiles/$GRAPHITE_SELECTED_PROFILE" ;;
+                *) return 1 ;;
+            esac
+        fi
         [[ -f "$GRAPHITE_ROOT/configs/$src" && ! -L "$GRAPHITE_ROOT/configs/$src" ]] || { printf 'Missing source: %s\n' "$src" >&2; return 1; }
         found=0
         IFS='|' read -r -a alternatives <<< "$cmds"
         for cmd in "${alternatives[@]}"; do
             if command -v "$cmd" >/dev/null 2>&1; then found=1; break; fi
         done
-        if [[ "$status" != ready ]]; then result="$status"
+        if [[ ${GRAPHITE_EXCLUDE_LAZARUS:-0} == 1 && "$component" == lazarus ]]; then result=excluded
+        elif [[ "$status" != ready ]]; then result="$status"
         elif [[ "$mod" == desktop && -z ${DISPLAY:-} && -z ${WAYLAND_DISPLAY:-} ]]; then result=no-desktop-session
         elif [[ "$found" == 0 ]]; then result=missing-command
         else result=candidate; fi
